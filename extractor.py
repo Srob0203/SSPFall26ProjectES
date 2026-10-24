@@ -70,6 +70,89 @@ def zero_shot_prompt(document1: str, document2: str) -> str:
     """
     return prompt
 
+def few_shot_prompt(document1: str, document2: str) -> str:
+    prompt = f"""
+        You are an expert in analyzing security requirements documents.
+
+        Analyze the two input documents and identify all key data elements what are explicitly mentioned or clearly implied by their security requirements.
+
+        For example, if a document mentions "user authentication" as a key data element, you should identify all security requirements related to user authentication and associate them with that data element (ex: enforcing strong password policies, implementing multi-factor authentication).
+        Additionally, ensure that any requirements that apply to multiple data elements are associated with each relevant element. 
+        Another example is "data encryption," where you would identify all security requirements related to data encryption and associate them with that data element (ex: utilizing AES encryption, rotating encryption keys).
+
+        Use the following output structure:
+
+        {{
+            "element1": {{
+                "name": "Data element name",
+                "requirements": [
+                    "Requirement 1"
+                    "Requirement 2"
+                    ...
+                ]
+            }},
+            "element2": {{
+                "name": "Another data element name",
+                "requirements": [
+                    "Requirement 1"
+                    "Requirement 2"
+                    ...
+                ]
+            }},
+            ...
+        }}
+
+        INPUT DOCUMENT 1:
+        {document1}
+
+        INPUT DOCUMENT 2:
+        {document2}
+
+        Analyze both documents and for each document return the extracted data elements and their associated requirements using the specificied nested dictionary structure.
+    """
+    return prompt
+
+def chain_of_thought_prompt(document1: str, document2: str) -> str:
+    prompt = f"""
+        You are an expert in analyzing security requirements documents.
+
+        Analyze the two input documents and identify all key data elements what are explicitly mentioned or clearly implied by their security requirements.
+
+        For example, read through the files. If a file mentions "user authentication" log it as a key data element and then identify all security requirements related to user authentication and organize them with that data element as shown in the output format below. (examples of user authentication policies: enforcing strong password policies, implementing multi-factor authentication)
+        
+
+        Use the following output structure:
+
+        {{
+            "element1": {{
+                "name": "Data element name",
+                "requirements": [
+                    "Requirement 1"
+                    "Requirement 2"
+                    ...
+                ]
+            }},
+            "element2": {{
+                "name": "Another data element name",
+                "requirements": [
+                    "Requirement 1"
+                    "Requirement 2"
+                    ...
+                ]
+            }},
+            ...
+        }}
+
+        INPUT DOCUMENT 1:
+        {document1}
+
+        INPUT DOCUMENT 2:
+        {document2}
+
+        Analyze both documents and for each document return the extracted data elements and their associated requirements using the specificied nested dictionary structure.
+    """
+    return prompt
+
 def gemma_3(prompt: str, pipe: TextGenerationPipeline) -> str:
     messages = [
         [
