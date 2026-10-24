@@ -1,24 +1,25 @@
-import PyPDF2
-import argparse
+from PyPDF2 import PdfReader
+from argparse import ArgumentParser
+from transformers import pipeline
+from transformers.pipelines.text_generation import TextGenerationPipeline
+from torch import bfloat16
+from sys import exit
 
 def extract_text_from_pdf(pdf_path: str) -> str:
-    pdf_file = open(pdf_path, 'rb')
-    pdf_reader = PyPDF2.PdfReader(pdf_file)
-    text = ""
-
-    for page in pdf_reader.pages:
-        text += page.extract_text()
-
-    pdf_file.close()
-
-    return text
-
-def is_pdf(file_path: str) -> bool:
     try:
-        PyPDF2.PdfReader(file_path)
-        return True
+        pdf_file = open(pdf_path, 'rb')
+        pdf_reader = PdfReader(pdf_file)
+        text = ""
+
+        for page in pdf_reader.pages:
+            text += page.extract_text()
+
+        pdf_file.close()
+
+        return text
+
     except Exception:
-        return False
+        return None
 
 def zero_shot_prompt(document1: str, document2: str) -> str:
     prompt = f"""
@@ -69,26 +70,49 @@ def zero_shot_prompt(document1: str, document2: str) -> str:
     """
     return prompt
 
-if __name__ == "__main__":
-    #print("In main")
-    parser = argparse.ArgumentParser(description='Please add two appropriate PDF file paths')
+def gemma_3(prompt: str, pipe: TextGenerationPipeline) -> str:
+    messages = [
+        [
+            {
+                "role": "system",
+                "content": [{
+                    "type": "text",
+                    "text": "You are a helpful assitant."
+                },]
+            },
+            {
+                "role": "user",
+                "content": [{
+                    "type": "text",
+                    "text": prompt
+                },]
+            },
+        ],
+    ]
+
+    output = pipe(messages, max_new_tokens=50)
+    return(output[0][0]['generated_text'][-1]['content'])
+
+def main():
+    parser = ArgumentParser(description='Please add two appropriate PDF file paths')
     parser.add_argument('path1', type=str, help='Path to the first PDF file')
     parser.add_argument('path2', type=str, help='Path to the second PDF file')
     args = parser.parse_args()
     path1 = args.path1
     path2 = args.path2
 
-    print(path1)
-    print(path2)
+    text1 = extract_text_from_pdf(path1)
+    text2 = extract_text_from_pdf(path2)
 
-    eval1 = is_pdf(path1)
-    eval2 = is_pdf(path2)
-
-    if(eval1 and eval2):
-        text1 = extract_text_from_pdf(path1)
-        text2 = extract_text_from_pdf(path2)
-
-        print(text1)
-        # print(text2)
-    else:
+    if text1 is None or text2 is None:
         print("One or more of the files are not valid PDFs.")
+        return 0
+
+    zero_shot = zero_shot_prompt(text1, text2)
+
+    pipe = pipeline("text-generation", model = "google/gemma-3-1b-it", device = "cpu", dtype = bfloat16)
+
+    print(gemma_3(zero_shot, pipe))
+
+if __name__ == "__main__":
+    exit(main())
