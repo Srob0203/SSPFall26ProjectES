@@ -17,35 +17,41 @@ def compare_yaml_files_by_names(data1, data2):
     #data2 = {k: v for k, v in data2.items() if 'name:' in v}
     names1 = [value['name'] for value in data1.values()]
     names2 = [value['name'] for value in data2.values()]
-    difference = list(set(names1) ^ set(names2))
+    only_in_data1 = list(set(names1) - set(names2))
+    only_in_data2 = list(set(names2) - set(names1))
     #create text file with the differences
     with open("differences_names.txt", "w") as f:
         f.write("Only in data1:\n")
-        for name in difference:
-            if name in names1:
-                f.write(f"{name} (only in data1)\n")
-            elif name in names2:
-                f.write(f"{name} (only in data2)\n")
-        if not difference: #if difference is empty
-            with open("differences_names.txt", "w") as f:
-                f.write("NO DIFFERENCES IN REGARDS TO ELEMENT NAMES\n")
-        return "differences_names.txt"
+        for name in sorted(only_in_data1):
+            f.write(f"{name}\n")
+        f.write("Only in data2:\n")
+        for name in sorted(only_in_data2):
+            f.write(f"{name}\n")
+        f.flush()
+    if not only_in_data1 and not only_in_data2: #if there are no differences
+        with open("differences_names.txt", "w") as f:
+            f.write("NO DIFFERENCES IN REGARDS TO ELEMENT NAMES\n")
+    return "differences_names.txt"
     return "differences_names.txt"
 
 #find differences in YAML files based on element requirements "requirements: [1, 2, 3]"
 def compare_yaml_files_by_requirements(data1, data2):
     reqs1 = [req for value in data1.values() for req in value['requirements']]
     reqs2 = [req for value in data2.values() for req in value['requirements']]
-    difference = list(set(reqs1) ^ set(reqs2))
-    only_in_data1 = [req for req in difference if req in reqs1]
-    only_in_data2 = [req for req in difference if req in reqs2]
+    only_in_data1 = list(set(reqs1) - set(reqs2))
+    only_in_data2 = list(set(reqs2) - set(reqs1))
+    
     with open("differences_requirements.txt", "w") as f:
         f.write("Only in data1:\n")
-        for req in only_in_data1:
+
+        for req in sorted(only_in_data1):
             f.write(f"{req}\n")
+
         f.write("Only in data2:\n")
-        for req in only_in_data2:
+
+        for req in sorted(only_in_data2):
             f.write(f"{req}\n")
+        f.flush()
     if only_in_data1 == only_in_data2:
         with open("differences_requirements.txt", "w") as f:
             f.write("NO DIFFERENCES IN REGARDS TO ELEMENT REQUIREMENTS\n")
