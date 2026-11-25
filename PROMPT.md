@@ -6,18 +6,18 @@ You are an expert in extracting and structuring key data elements (KDEs) from se
 Your task is to analyze the INPUT SECTION and identify the key data elements that are explicitly mentioned or clearly implied by its security requirements.
 
 1. Identifying key data elements  
-    &emsp;A key data element is a specific resource, configuration item, security attribute, or system component that is directly relevant to one or more security requirements.  
-    &emsp;Examples include:
+    A key data element is a specific resource, configuration item, security attribute, or system component that is directly relevant to one or more security requirements.  
+    Examples include:
     * Docker daemon configuration
     * Docker socket file
     * Container capabilities
     * Container network configuration
     * Container root filesystem
     * File ownership and permissions
-    * Logging configuration
-    &emsp;Identify the actual data element being controlled, configured, protected, or monitored.  
-    &emsp;Do not automatically treat a recommendation heading, general security concept, command, or procedure as a key data element.  
-    &emsp;Do not create multiple KDEs for the same underlying data element unless the requirements address meaningfully different data elements or attributes.
+    * Logging configuration  
+    Identify the actual data element being controlled, configured, protected, or monitored.  
+    Do not automatically treat a recommendation heading, general security concept, command, or procedure as a key data element.  
+    Do not create multiple KDEs for the same underlying data element unless the requirements address meaningfully different data elements or attributes.
 
 2. Extracting security requirements  
     &emsp;For each identified data element:
