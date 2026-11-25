@@ -2,12 +2,12 @@ from pathlib import Path
 from pypdf import PdfReader
 from re import compile, IGNORECASE, sub, fullmatch, split
 from json import loads, JSONDecodeError
-from transformers import pipeline
+from transformers import TextGenerationPipeline
 from transformers.pipelines.pt_utils import KeyDataset
 from datasets import Dataset
 from yaml import safe_dump
 
-def extract_text_from_two_pdfs(document1: str, document2: str):
+def extract_text_from_two_pdfs(document1: str, document2: str) -> dict[str, dict[str, dict[str, str]]]:
     documents = {}
     validated_paths = set()
 
@@ -620,49 +620,141 @@ def chain_of_thought_prompt(COT_section: str) -> str:
 
     return COT_prompt
 
-def gemma_3(prompt: str, pipe: TextGenerationPipeline) -> str:
-    messages = [
-        [
-            {
-                "role": "system",
-                "content": [{
-                    "type": "text",
-                    "text": "You are a helpful assitant."
-                },]
-            },
-            {
-                "role": "user",
-                "content": [{
-                    "type": "text",
-                    "text": prompt
-                },]
-            },
-        ],
-    ]
+def extract_kdes(extracted_documents: dict[str, dict[str, dict[str, str]]], pipe: TextGenerationPipeline, max_new_tokens: int = 1024, batch_size: int = 4) -> dict[str, dict[str, dict[str, dict[str, str | list[str]]]]]:
+    results = {}
+    prompts = [zero_shot_prompt, few_shot_prompt, chain_of_thought_prompt]
 
-    output = pipe(messages, max_new_tokens=50)
-    return(output[0][0]['generated_text'][-1]['content'])
+    for document_name, document_sections in extracted_documents.items():
+        results[document_name] = {}
+        document_kdes = {}
+        
+        for prompt_function in prompts:
+            prompt_kdes = {}
+            section_numbers = []
+            messages_list = []
 
-def main():
-    parser = ArgumentParser(description='Please add two appropriate PDF file paths')
-    parser.add_argument('path1', type=str, help='Path to the first PDF file')
-    parser.add_argument('path2', type=str, help='Path to the second PDF file')
-    args = parser.parse_args()
-    path1 = args.path1
-    path2 = args.path2
+            for document_section_number, section_data in document_sections.items():
+                section_text = (f"Section: {document_section_number}\nTitle: {section_data['title']}\nContent:\n{section_data['content']}")
+                messages_list.append([{"role": "user", "content": prompt_function(section_text)}])
+                section_numbers.append(document_section_number)
 
-    text1 = extract_text_from_pdf(path1)
-    text2 = extract_text_from_pdf(path2)
+            dataset = Dataset.from_dict({
+                "section_number": section_numbers,
+                "messages": messages_list
+            })
+            outputs = pipe(KeyDataset(dataset, "messages"), batch_size = batch_size, max_new_tokens = max_new_tokens, do_sample=False)
 
-    if text1 is None or text2 is None:
-        print("One or more of the files are not valid PDFs.")
-        return 0
+            for section_number, output in zip(section_numbers, outputs):
+                response = output[0]["generated_text"][-1]["content"].strip()
+                response = sub(r"^```(?:json)?\s*|\s*```$", "", response.strip(), flags=IGNORECASE)
 
-    zero_shot = zero_shot_prompt(text1, text2)
+                try:
+                    kde_data = loads(response)
 
-    pipe = pipeline("text-generation", model = "google/gemma-3-1b-it", device = "cpu", dtype = bfloat16)
+                    if not isinstance(kde_data, dict):
+                        new_key_wrong = f"element{len(prompt_kdes) + 1}"
+                        prompt_kdes[new_key_wrong] = {
+                            "name": str(section_number),
+                            "requirements": []
+                        }
+                        continue
 
-    print(gemma_3(zero_shot, pipe))
+                except JSONDecodeError:
+                    new_key_error = f"element{len(prompt_kdes) + 1}"
+                    prompt_kdes[new_key_error] = {
+                        "name": str(section_number),
+                        "requirements": []
+                    }
+                    continue
 
-if __name__ == "__main__":
-    exit(main())
+                for element in kde_data.values():
+                    if not isinstance(element, dict):
+                        new_key_not_dict = f"element{len(prompt_kdes) + 1}"
+                        prompt_kdes[new_key_not_dict] = {
+                            "name": str(section_number),
+                            "requirements": []
+                        }
+                        break
+
+                    name = element.get("name")
+                    requirements = element.get("requirements", [])
+
+                    if not name:
+                        continue
+
+                    normalized_name = name.strip().lower()
+                    prompt_existing_key = next((prompt_key for prompt_key, prompt_value in prompt_kdes.items() if prompt_value["name"].strip().lower() == normalized_name), None)
+                    document_existing_key = next((document_key for document_key, document_value in document_kdes.items() if document_value["name"].strip().lower() == normalized_name), None)
+
+                    if prompt_existing_key is None:
+                        new_prompt_key = f"element{len(prompt_kdes) + 1}"
+                        prompt_kdes[new_prompt_key] = {
+                            "name": name.strip(),
+                            "requirements": []
+                        }
+                        prompt_existing_key = new_prompt_key
+
+                    if document_existing_key is None:
+                        new_document_key = f"element{len(document_kdes) + 1}"
+                        document_kdes[new_document_key] = {
+                            "name": name.strip(),
+                            "requirements": []
+                        }
+                        document_existing_key = new_document_key
+
+                    existing_prompt_requirements = {prompt_req.strip().lower() for prompt_req in prompt_kdes[prompt_existing_key]["requirements"]}
+                    existing_document_requirements = {document_req.strip().lower() for document_req in document_kdes[document_existing_key]["requirements"]}
+
+                    for requirement in requirements:
+                        if not isinstance(requirement, str):
+                            continue
+
+                        requirement = requirement.strip()
+
+                        if requirement and requirement.lower() not in existing_prompt_requirements:
+                            prompt_kdes[prompt_existing_key]["requirements"].append(requirement)
+                            existing_prompt_requirements.add(requirement.lower())
+
+                        if requirement and requirement.lower() not in existing_document_requirements:
+                            document_kdes[document_existing_key]["requirements"].append(requirement)
+                            existing_document_requirements.add(requirement.lower())
+
+            results[document_name][prompt_function.__name__] = prompt_kdes
+
+        document_split = split(r"[.-]", document_name)
+        document_split.pop(0)
+        document_split.pop(-1)
+        document_split[-1] = document_split[-1].replace("v", "r")
+        document_split.append("kdes")
+        filename = "-".join(document_split) + ".yaml"
+
+        with open(filename, "w", encoding="utf-8") as yaml_file:
+            safe_dump(document_kdes, yaml_file, sort_keys=False, allow_unicode=True, indent=4)
+
+    return results
+
+def text_dump(dictionary : dict[str, dict[str, dict[str, dict[str, str | list[str]]]]]) -> None:
+    prompts_mapping = {
+        "zero_shot_prompt": zero_shot_prompt,
+        "few_shot_prompt": few_shot_prompt,
+        "chain_of_thought_prompt": chain_of_thought_prompt
+    }
+    
+    for each_document in dictionary:
+        for prompt_name in dictionary[each_document]:
+            text = f"*LLM Name*\ngoogle/gemma-3-1b-it\n\n"
+            prompt_used = prompts_mapping.get(prompt_name)
+            text += f"*Prompt Used*\n{prompt_used("Each individual section of the Recommendation section of the document")}\n"
+            text += f"*Prompt Type*\n{prompt_name.replace("_", " ")}\n\n"
+            text += f"*LLM Output*\n"
+
+            for KD_element in dictionary[each_document][prompt_name]:
+                text += f"{KD_element}: {{\n\t'name': {dictionary[each_document][prompt_name][KD_element]['name']},\n\t'requirements': [\n"
+
+                for KDE_requriment in dictionary[each_document][prompt_name][KD_element]['requirements']:
+                    text += f"\t\t'{KDE_requriment}',\n"
+
+                text += f"]}},\n"
+
+            with open(f"{each_document}_{prompt_name}.txt", 'w', encoding='utf-8') as text_file:
+                text_file.write(text)
