@@ -1,5 +1,6 @@
 *LLM Name*
 google/gemma-3-1b-it
+
 *Prompt Used*
 
         You are an expert in extracting and structuring key data elements (KDEs) from security benchmark documents.
@@ -164,6 +165,7 @@ google/gemma-3-1b-it
     
 *Prompt Type*
 few shot prompt
+
 *LLM Output*
 element1: {
 	'name': Docker socket file,
