@@ -32,7 +32,6 @@ def compare_yaml_files_by_names(data1, data2):
         with open("differences_names.txt", "w") as f:
             f.write("NO DIFFERENCES IN REGARDS TO ELEMENT NAMES\n")
     return "differences_names.txt"
-    return "differences_names.txt"
 
 #find differences in YAML files based on element requirements "requirements: [1, 2, 3]"
 def compare_yaml_files_by_requirements(data1, data2):
@@ -63,8 +62,8 @@ if __name__ == "__main__":
 
     BASE_DIR = Path(__file__).resolve().parent
 
-    file1_path = BASE_DIR /"one.yaml"
-    file2_path = BASE_DIR /"two.yaml"
+    file1_path = BASE_DIR /"cis-r0-kdes.yaml"
+    file2_path = BASE_DIR /"cis-r1-kdes.yaml"
 
     data1, data2 = collect_yaml_files(file1_path, file2_path)
     differences_by_names = compare_yaml_files_by_names(data1, data2)
