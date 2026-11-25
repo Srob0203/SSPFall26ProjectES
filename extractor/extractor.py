@@ -620,7 +620,7 @@ def chain_of_thought_prompt(COT_section: str) -> str:
 
     return COT_prompt
 
-def extract_kdes(extracted_documents: dict[str, dict[str, dict[str, str]]], pipe: TextGenerationPipeline, max_new_tokens: int = 1024, batch_size: int = 4, output_folder_name: str = "outputs") -> dict[str, dict[str, dict[str, dict[str, str | list[str]]]]]:
+def extract_kdes(extracted_documents: dict[str, dict[str, dict[str, str]]], pipe: TextGenerationPipeline, max_new_tokens: int = 1024, batch_size: int = 4, output_folder_name: str = "") -> dict[str, dict[str, dict[str, dict[str, str | list[str]]]]]:
     results = {}
     prompts = [zero_shot_prompt, few_shot_prompt, chain_of_thought_prompt]
 
@@ -721,14 +721,19 @@ def extract_kdes(extracted_documents: dict[str, dict[str, dict[str, str]]], pipe
 
             results[document_name][prompt_function.__name__] = prompt_kdes
 
-        yaml_directory = Path(__file__).resolve().parent / output_folder_name
-        yaml_directory.mkdir(parents=True, exist_ok=True)
         document_split = split(r"[.-]", document_name)
         document_split.pop(0)
         document_split.pop(-1)
         document_split[-1] = document_split[-1].replace("v", "r")
         document_split.append("kdes")
-        filename = yaml_directory / ("-".join(document_split) + ".yaml")
+
+        if output_folder_name:
+            yaml_directory = Path(__file__).resolve().parent / output_folder_name
+            yaml_directory.mkdir(parents=True, exist_ok=True)
+            filename = yaml_directory / ("-".join(document_split) + ".yaml")
+
+        else:
+            filename = "-".join(document_split) + ".yaml"
 
         with open(filename, "w", encoding="utf-8") as yaml_file:
             safe_dump(document_kdes, yaml_file, sort_keys=False, allow_unicode=True, indent=4)
