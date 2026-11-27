@@ -751,8 +751,8 @@ def text_dump(dictionary : dict[str, dict[str, dict[str, dict[str, str | list[st
         for prompt_name in dictionary[each_document]:
             text = f"*LLM Name*\ngoogle/gemma-3-1b-it\n\n"
             prompt_used = prompts_mapping.get(prompt_name)
-            text += f"*Prompt Used*\n{prompt_used("Each individual section of the Recommendation section of the document")}\n"
-            text += f"*Prompt Type*\n{prompt_name.replace("_", " ")}\n\n"
+            text += f"*Prompt Used*\n{prompt_used('Each individual section of the Recommendation section of the document')}\n"
+            text += f"*Prompt Type*\n{prompt_name.replace('_', ' ')}\n\n"
             text += f"*LLM Output*\n"
 
             for KD_element in dictionary[each_document][prompt_name]:
@@ -766,5 +766,5 @@ def text_dump(dictionary : dict[str, dict[str, dict[str, dict[str, str | list[st
             text_directory = Path(__file__).resolve().parent / output_folder_name
             text_directory.mkdir(parents=True, exist_ok=True)
 
-            with open(text_directory / f"{each_document.removesuffix(".pdf")}_{prompt_name}.txt", 'w', encoding='utf-8') as text_file:
+            with open(text_directory / f"{each_document.removesuffix('.pdf')}_{prompt_name}.txt", 'w', encoding='utf-8') as text_file:
                 text_file.write(text)
