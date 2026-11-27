@@ -6,6 +6,7 @@ import comparator
 import executor
 import testTask3
 import testTask2
+import os
 
 def main():
     parser = ArgumentParser(description='Please add two appropriate PDF file paths')
@@ -33,7 +34,7 @@ def main():
 
     try:
         sections_from_passed_documents = extract_text_from_two_pdfs(path1, path2)
-        pipe = pipeline("text-generation", model="google/gemma-3-1b-it", device_map="auto", dtype="auto")
+        pipe = pipeline("text-generation", model="google/gemma-3-1b-it", device_map="auto", dtype="auto", token=os.getenv("HF_TOKEN"))
         KDEs_found_in_documents = extract_kdes(sections_from_passed_documents, pipe)
         text_dump(KDEs_found_in_documents)
         diff1, diff2 =comparator.run_comparator(KDEs_found_in_documents)
