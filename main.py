@@ -22,10 +22,10 @@ def main():
         extractor_test()
         return
     if args.test == "Comparator":
-        testTask2()
+        testTask2.testTask2()
         return
     if args.test == "Executor":
-        testTask3()
+        testTask3.testTask3()
         return
 
     
