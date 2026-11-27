@@ -196,7 +196,9 @@ req1
         print(actual)
         print(expected_output)
         self.assertEqual(actual, expected_output)
-         
+
+def testTask2():
+    unittest.main()
 
 if __name__ == '__main__':
     create_yaml()

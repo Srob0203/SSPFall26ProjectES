@@ -71,7 +71,8 @@ class TestComparator(unittest.TestCase):
         with open(expected_result, "r") as f:
             expected_content = f.read()
         self.assertEqual(actual_result, expected_content)
-
+def testTask3():
+    unittest.main()
 #driver code if being run independently
 if __name__ == "__main__":
    unittest.main()
