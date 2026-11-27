@@ -2,6 +2,10 @@ from argparse import ArgumentParser
 from transformers import pipeline
 from extractor.extractor import extract_text_from_two_pdfs, extract_kdes, text_dump
 from extractor.extractor_test_cases import extractor_test
+import comparator
+import executor
+import testTask3
+import testTask2
 
 def main():
     parser = ArgumentParser(description='Please add two appropriate PDF file paths')
@@ -16,6 +20,13 @@ def main():
     if args.test == "Extractor":
         extractor_test()
         return
+    if args.test == "Comparator":
+        testTask2()
+        return
+    if args.test == "Executor":
+        testTask3()
+        return
+
     
     path1 = args.path1
     path2 = args.path2
@@ -25,6 +36,10 @@ def main():
         pipe = pipeline("text-generation", model="google/gemma-3-1b-it", device_map="auto", dtype="auto")
         KDEs_found_in_documents = extract_kdes(sections_from_passed_documents, pipe)
         text_dump(KDEs_found_in_documents)
+        diff1, diff2 =comparator.run_comparator(KDEs_found_in_documents)
+        executor.run_executor(diff1, diff2)
+        print("Program executed successfully. Results have been generated at results.csv")
+
 
     except Exception as error:
         raise RuntimeError(f"Failed to finish comparing both documents: {error}") from error

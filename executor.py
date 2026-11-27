@@ -216,7 +216,13 @@ def create_csv(results_df):
             print("Exit code:", scan.returncode)
             print("STDOUT:", scan.stdout[:2000])
             print("STDERR:", scan.stderr[:2000])
-   
+#default driver
+def run_executor(file1, file2):
+    lines1, lines2 = compare_txt_files(file1, file2)
+    output_file = check_differences(lines1, lines2)
+    results_df = execute_hadolint(output_file)
+    output_csv = create_csv(results_df)
+    return output_csv
 
 if __name__ == "__main__":
     file1_path = "differences_names.txt"
