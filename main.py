@@ -15,8 +15,7 @@ def main():
     parser.add_argument("-t", "--test", choices=["Extractor", "Comparator", "Executor"], help=f"Choose what functions to test")
     args = parser.parse_args()
     
-    if args.test is None and (args.path1 is None or args.path2 is None):
-        parser.error("Pass two documents to compare")
+    
 
     if args.test == "Extractor":
         extractor_test()
@@ -27,6 +26,9 @@ def main():
     if args.test == "Executor":
         testTask3.testTask3()
         return
+
+    if args.test is None and (args.path1 is None or args.path2 is None):
+            parser.error("Pass two documents to compare")
 
     
     path1 = args.path1

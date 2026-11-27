@@ -1,4 +1,6 @@
 #test executor.py
+import sys
+
 import executor
 import unittest
 from comparator import *  
@@ -72,7 +74,11 @@ class TestComparator(unittest.TestCase):
             expected_content = f.read()
         self.assertEqual(actual_result, expected_content)
 def testTask3():
-    unittest.main()
+    loader = unittest.TestLoader()
+    suite = loader.loadTestsFromModule(sys.modules[__name__])
+
+    runner = unittest.TextTestRunner(verbosity=2)
+    runner.run(suite)
 #driver code if being run independently
 if __name__ == "__main__":
    unittest.main()
