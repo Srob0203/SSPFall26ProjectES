@@ -7,11 +7,25 @@ from transformers.pipelines.pt_utils import KeyDataset
 from datasets import Dataset
 from yaml import safe_dump
 
+"""
+Task-1: Extractor
+"""
+
+"""
+Create a function that automatically takes the two documents below as input and applies adequate input validation measures.
+Input:  String -> Path of the document that is being parsed.
+        String -> Path of the document that is being parsed.
+Output: Dictionary -> Mapping of the document and a dictionary mapping each section to a title and a section content.
+
+Takes in 2 document paths and checks that each path points to a correct path with a valid PDF.
+It then goes through each page and extracts each section.
+"""
 def extract_text_from_two_pdfs(document1: str, document2: str) -> dict[str, dict[str, dict[str, str]]]:
     documents = {}
     validated_paths = set()
 
     for document in [document1, document2]:
+        # Document validation
         if not isinstance(document, (str, Path)):
             raise TypeError(f"{document} must be a file path or Path object.")
 
@@ -52,6 +66,7 @@ def extract_text_from_two_pdfs(document1: str, document2: str) -> dict[str, dict
                 if len(reader.pages) == 0:
                     raise ValueError(f"{document} contains no pages.")
 
+                # Section extraction
                 sections = {}
                 current_content = []
                 possible_lines = []
@@ -165,6 +180,13 @@ def extract_text_from_two_pdfs(document1: str, document2: str) -> dict[str, dict
 
     return documents
 
+"""
+Create a function that constructs a zero shot prompt to identify key data elements in the two input documents. Output of this function will be a string.
+Input:  String -> Section that will be placed inside the zero shot prompt.
+Output: String -> Zero shot prompt with the section included.
+
+Takes in a section as a string and outputs the prompt for the model.
+"""
 def zero_shot_prompt(zero_section: str) -> str:
     zero_prompt = f"""
         You are an expert in extracting and structuring key data elements (KDEs) from security benchmark documents.
@@ -259,6 +281,13 @@ def zero_shot_prompt(zero_section: str) -> str:
     
     return zero_prompt
 
+"""
+Create a function that constructs a few shot prompt to identify key data elements in the two input documents. Output of this function will be a string.
+Input:  String -> Section that will be placed inside the few shot prompt.
+Output: String -> Few shot prompt with the section included.
+
+Takes in a section as a string and outputs the prompt for the model.
+"""
 def few_shot_prompt(few_section: str) -> str:
     few_prompt = f"""
         You are an expert in extracting and structuring key data elements (KDEs) from security benchmark documents.
@@ -424,6 +453,13 @@ def few_shot_prompt(few_section: str) -> str:
     
     return few_prompt
 
+"""
+Create a function that constructs a chain of thought prompt to identify key data elements in the two input documents. Output of this function will be a string.
+Input:  String -> Section that will be placed inside the chain of thought prompt.
+Output: String -> Chain of thought prompt with the section included.
+
+Takes in a section as a string and outputs the prompt for the model.
+"""
 def chain_of_thought_prompt(COT_section: str) -> str:
     COT_prompt = f"""
         You are an expert in extracting and structuring key data elements (KDEs) from security benchmark documents.
@@ -620,6 +656,25 @@ def chain_of_thought_prompt(COT_section: str) -> str:
 
     return COT_prompt
 
+"""
+Create a function that uses each of the constructed prompts to identify key data elements (KDEs) in the two input documents. Your function must use the Gemma-3-1B LLM. One KDE can map to multiple requirements. As output, the function will generate a nested dictionary will the following fields:
+- element1:
+  - name:
+  - requirements: 
+    - req1
+    - req2 
+    - req3 
+Save the generated output in a YAML file. For the two requirements documents you must generate two separate YAML files. Make sure the file names of the two YAML files include the names of the two input documents. For example, sth. like cis-r1-kdes.yaml.
+Input:  Dictionary -> Mapping of a document to a mapping of sections and its title and content.
+        Text Generation Pipeline -> Pipeline used to call Gemma model.
+        Integer -> Maximum number of tokens that gemma can generate as output. Defaults to 1024.
+        Integer -> Number of batches that Gemma can do at a time. Defaults to 4.
+        String -> Folder in which the YAML files will be placed. Defaults to the current directory where main is called.
+Output: Dicitionary -> Mapping of each document to a dictionary mapping to a prompt name and a dictionary mapping an element to a a name or requirements.
+
+Takes in sections of a PDF document and creates a prompt for each one. Takes the output of the Gemma calls and combines them into one dictionary for each prompt and one for the whole document.
+Returns a nested dictionary for each prompt and creates a YAML file for each document.
+"""
 def extract_kdes(extracted_documents: dict[str, dict[str, dict[str, str]]], pipe: TextGenerationPipeline, max_new_tokens: int = 1024, batch_size: int = 4, output_folder_name: str = "") -> dict[str, dict[str, dict[str, dict[str, str | list[str]]]]]:
     results = {}
     prompts = [zero_shot_prompt, few_shot_prompt, chain_of_thought_prompt]
@@ -629,6 +684,7 @@ def extract_kdes(extracted_documents: dict[str, dict[str, dict[str, str]]], pipe
         document_kdes = {}
         
         for prompt_function in prompts:
+            # Prompting generation for Gemma
             prompt_kdes = {}
             section_numbers = []
             messages_list = []
@@ -644,6 +700,7 @@ def extract_kdes(extracted_documents: dict[str, dict[str, dict[str, str]]], pipe
             })
             outputs = pipe(KeyDataset(dataset, "messages"), batch_size = batch_size, max_new_tokens = max_new_tokens, do_sample=False)
 
+            # Mapping of the output to unique elements
             for section_number, output in zip(section_numbers, outputs):
                 response = output[0]["generated_text"][-1]["content"].strip()
                 response = sub(r"^```(?:json)?\s*|\s*```$", "", response.strip(), flags=IGNORECASE)
@@ -721,6 +778,7 @@ def extract_kdes(extracted_documents: dict[str, dict[str, dict[str, str]]], pipe
 
             results[document_name][prompt_function.__name__] = prompt_kdes
 
+        # Creates new YAML files for the generated output.
         document_split = split(r"[.-]", document_name)
         document_split.pop(0)
         document_split.pop(-1)
@@ -740,6 +798,22 @@ def extract_kdes(extracted_documents: dict[str, dict[str, dict[str, str]]], pipe
 
     return results
 
+"""
+Create a function that automatically collects the output all LLMs and dumps the output in a TEXT file. The file needs to be formatted as follows:
+*LLM Name* 
+...
+*Prompt Used*
+...
+*Prompt Type*
+...
+*LLM Output*
+...
+Input:  Dictionary -> Mapping of each document to a dictionary mapping to a prompt name and a dictionary mapping an element to a a name or requirements.
+        String -> Name of the folder into whcih the text files will be made. Defaults to a subfolder of where this file is named outputs.
+Output: None
+
+Takes in the mapping of elements of created by Gemma and outputs a text file naming the LLM, prompt, prompt type, and LLM output.
+"""
 def text_dump(dictionary : dict[str, dict[str, dict[str, dict[str, str | list[str]]]]], output_folder_name : str = "outputs") -> None:
     prompts_mapping = {
         "zero_shot_prompt": zero_shot_prompt,
