@@ -1,0 +1,6 @@
+transformers
+datasets
+pandas
+pypdf
+PyYAML
+torch

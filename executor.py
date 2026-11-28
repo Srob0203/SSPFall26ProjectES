@@ -2,6 +2,7 @@ import subprocess
 import pandas as pd
 import zipfile
 import json
+import pathlib
 
 from yaml import scan
 #create function that takes two txt files as input
@@ -24,6 +25,10 @@ def check_differences(name_lines, req_lines):
         and "".join(req_lines).strip() == "NO DIFFERENCES IN REGARDS TO ELEMENT REQUIREMENTS"
     ):
         result = "NO DIFFERENCES FOUND"
+        with open(output_file, "w", encoding="utf-8") as file:
+                        file.write(result + "\n")
+                
+        return output_file
 
     else:
         # Combine the report contents, excluding section headings.
@@ -80,8 +85,10 @@ def check_differences(name_lines, req_lines):
 
 
 def execute_hadolint(file_path):
-
-    zip_path = "dockerfiles.zip"
+   
+    BASE_DIR = pathlib.Path(__file__).resolve().parent
+    zip_path = BASE_DIR / "dockerfiles.zip"
+    
     findings = []
 
     # Read the mapping/results text file
@@ -209,7 +216,13 @@ def create_csv(results_df):
             print("Exit code:", scan.returncode)
             print("STDOUT:", scan.stdout[:2000])
             print("STDERR:", scan.stderr[:2000])
-   
+#default driver
+def run_executor(file1, file2):
+    lines1, lines2 = compare_txt_files(file1, file2)
+    output_file = check_differences(lines1, lines2)
+    results_df = execute_hadolint(output_file)
+    output_csv = create_csv(results_df)
+    return output_csv
 
 if __name__ == "__main__":
     file1_path = "differences_names.txt"

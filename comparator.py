@@ -57,6 +57,13 @@ def compare_yaml_files_by_requirements(data1, data2):
         return "differences_requirements.txt"
     return "differences_requirements.txt"
 
+#default driver
+def run_comparator(file1_path, file2_path):
+    data1, data2 = collect_yaml_files(file1_path, file2_path)
+    differences_by_names = compare_yaml_files_by_names(data1, data2)
+    differences_by_requirements = compare_yaml_files_by_requirements(data1, data2)
+    return differences_by_names, differences_by_requirements
+
 #TESTING DRIVER
 if __name__ == "__main__":
 

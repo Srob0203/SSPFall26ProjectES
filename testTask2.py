@@ -1,3 +1,4 @@
+import sys
 import unittest
 from comparator import *  
 import yaml
@@ -196,7 +197,14 @@ req1
         print(actual)
         print(expected_output)
         self.assertEqual(actual, expected_output)
-         
+
+def testTask2():
+    create_yaml()
+    loader = unittest.TestLoader()
+    suite = loader.loadTestsFromModule(sys.modules[__name__])
+
+    runner = unittest.TextTestRunner(verbosity=2)
+    runner.run(suite)
 
 if __name__ == '__main__':
     create_yaml()
