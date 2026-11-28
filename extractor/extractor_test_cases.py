@@ -3,8 +3,8 @@ from pathlib import Path
 from transformers import pipeline
 
 def extract_text_test():
-    test_path1 = f"extractor\\docker-cis-v0Test.pdf"
-    test_path2 = f"extractor\\docker-cis-v1Test.pdf"
+    test_path1 = f"docker-cis-v0Test.pdf"
+    test_path2 = f"docker-cis-v1Test.pdf"
     expected_result = {
         'docker-cis-v0Test.pdf': {
                 '1.1.1': {
@@ -478,21 +478,21 @@ def chain_of_thought_prompt_test():
 def extract_kdes_test():
     yaml_filenames = ["cis-r0Test-kdes.yaml", "cis-r1Test-kdes.yaml"]
     for yaml_filename in yaml_filenames:
-        yamlfile = Path("extractor\\test_outputs\\" + yaml_filename)
+        yamlfile = Path("test_outputs\\" + yaml_filename)
         yamlfile.unlink(missing_ok=True)
-    resultin_kdes = extract_kdes(extract_text_from_two_pdfs("extractor\\docker-cis-v0Test.pdf", "extractor\\docker-cis-v1Test.pdf"), pipeline("text-generation", model="google/gemma-3-1b-it", device_map="auto", dtype="auto"), output_folder_name="test_outputs")
+    resultin_kdes = extract_kdes(extract_text_from_two_pdfs("docker-cis-v0Test.pdf", "docker-cis-v1Test.pdf"), pipeline("text-generation", model="google/gemma-3-1b-it", device_map="auto", dtype="auto"), output_folder_name="test_outputs")
     assert(isinstance(resultin_kdes, dict))
     for yaml_file in yaml_filenames:
-        assert(Path("extractor\\test_outputs\\" + yaml_file).is_file())
+        assert(Path("test_outputs\\" + yaml_file).is_file())
 
 def text_dump_test():
     filenames = ["docker-cis-v0Test_zero_shot_prompt.txt", "docker-cis-v0Test_few_shot_prompt.txt", "docker-cis-v0Test_chain_of_thought_prompt.txt", "docker-cis-v1Test_zero_shot_prompt.txt", "docker-cis-v1Test_few_shot_prompt.txt", "docker-cis-v1Test_chain_of_thought_prompt.txt"]
     for file_name in filenames:
-        text_file = Path("extractor\\test_outputs\\" + file_name)
+        text_file = Path("test_outputs\\" + file_name)
         text_file.unlink(missing_ok=True)
-    text_dump(extract_kdes(extract_text_from_two_pdfs("extractor\\docker-cis-v0Test.pdf", "extractor\\docker-cis-v1Test.pdf"), pipeline("text-generation", model="google/gemma-3-1b-it", device_map="auto", dtype="auto"), output_folder_name="test_outputs"), output_folder_name="test_outputs")
+    text_dump(extract_kdes(extract_text_from_two_pdfs("docker-cis-v0Test.pdf", "docker-cis-v1Test.pdf"), pipeline("text-generation", model="google/gemma-3-1b-it", device_map="auto", dtype="auto"), output_folder_name="test_outputs"), output_folder_name="test_outputs")
     for filename in filenames:
-        assert(Path("extractor\\test_outputs\\" + filename).is_file())
+        assert(Path("test_outputs\\" + filename).is_file())
 
 def extractor_test():
     print("Testing extract_text_from_two_pdfs()")
