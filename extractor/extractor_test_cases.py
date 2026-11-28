@@ -3,17 +3,17 @@ from pathlib import Path
 from transformers import pipeline
 
 def extract_text_test():
-    test_path1 = f"docker-cis-v0Test.pdf"
-    test_path2 = f"docker-cis-v1Test.pdf"
+    test_path1 = f"extractor/docker-cis-v0Test.pdf"
+    test_path2 = f"extractor/docker-cis-v1Test.pdf"
     expected_result = {
-        'docker-cis-v0Test.pdf': {
+        'extractor/docker-cis-v0Test.pdf': {
                 '1.1.1': {
                     'title': 'Ensure a separate partition for containers has been created',
                     'content': '(Manual)\nProfile Applicability:\nLevel 1 - Docker - Linux\nDescription:\nAll Docker containers and their data and metadata is stored under /var/lib/docker\ndirectory. By default, /var/lib/docker should be mounted under either the / or /var\npartitions dependent on how the Linux operating system in use is configured.\nRationale:\nDocker depends on /var/lib/docker as the default directory where all Docker related\nfiles, including the images, are stored. This directory could fill up quickly causing both\nDocker and the host to become unusable. For this reason, you should create a separate\npartition (logical volume) for storing Docker files.\nImpact:\nNone.\nAudit:\nAt the Docker host execute one of the below commands:\ngrep \'/var/lib/docker\\s\' /proc/mounts\nThis should return the partition details for the /var/lib/docker mountpoint.\nmountpoint -- "$(docker info -f \'{{ .DockerRootDir }}\')"\nThis should return whether the configured root directory is a mount point.\nRemediation:\nFor new installations, you should create a separate partition for the /var/lib/docker\nmount point. For systems which have already been installed, you should use the Logical\nVolume Manager (LVM) within Linux to create a new partition.\nDefault Value:\nBy default, /var/lib/docker is mounted under the / or /var partitions dependent on\nhow the OS is configured.\nReferences:\n1. https://www.projectatomic.io/docs/docker-storage-recommendation/\n2. https://docs.docker.com/storage/'},
                 '1.1.2': {
                     'title': 'Ensure only trusted users are allowed to control Docker',
                     'content': 'daemon (Manual)\nProfile Applicability:\nLevel 1 - Docker - Linux\nDescription:\nThe Docker daemon currently requires access to the Docker socket which is, by default,\nowned by the user root and the group docker.\nRationale:\nDocker allows you to share a directory between the Docker host and a guest container\nwithout limiting the access rights of the container. This means that you can start a\ncontainer and map the / directory on your host to the container. The container would\nthen be able to modify your host file system without any restrictions. This means that\nyou could gain elevated privileges simply by being a member of the docker group and\nsubsequently start a container which maps the root / directory on the host.\nImpact:\nProvided the proceeding instructions are implemented, rights to build and execute\ncontainers as normal user would be restricted.\nAudit:\nExecute the following command on the docker host and ensure that only trusted users\nare members of the docker group.\ngetent group docker\nRemediation:\nYou should remove any untrusted users from the docker group. Additionally, you should\nnot create a mapping of sensitive directories from the host to container volumes.\nDefault Value:\nNot Applicable\nReferences:\n1. https://docs.docker.com/engine/security/#docker-daemon-attack-surface\n2. http://www.projectatomic.io/blog/2015/08/why-we-dont-let-non-root-users-run-\ndocker-in-centos-fedora-or-rhel/'}},
-        'docker-cis-v1Test.pdf': {
+        'extractor/docker-cis-v1Test.pdf': {
                 '1.1.1': {
                     'title': 'Ensure a separate partition for containers has been created',
                     'content': '(Manual)\nProfile Applicability:\nLevel 1 - Docker - Linux\nDescription:\nAll Docker containers and their data and metadata is stored under /var/lib/docker\ndirectory. By default, /var/lib/docker should be mounted under either the / or /var\npartitions dependent on how the Linux operating system in use is configured.\nRationale:\nDocker depends on /var/lib/docker as the default directory where all Docker related\nfiles, including the images, are stored. This directory could fill up quickly causing both\nDocker and the host to become unusable. For this reason, you should create a separate\npartition (logical volume) for storing Docker files.\nImpact:\nNone.\nAudit:\nAt the Docker host execute one of the below commands:\ngrep \'/var/lib/docker\\s\' /proc/mounts\nThis should return the partition details for the /var/lib/docker mountpoint.\nmountpoint -- "$(docker info -f \'{{ .DockerRootDir }}\')"\nThis should return whether the configured root directory is a mount point.\nRemediation:\nFor new installations, you should create a separate partition for the /var/lib/docker\nmount point. For systems which have already been installed, you should use the Logical\nVolume Manager (LVM) within Linux to create a new partition.\nDefault Value:\nBy default, /var/lib/docker is mounted under the / or /var partitions dependent on\nhow the OS is configured.\nReferences:\n1. https://www.projectatomic.io/docs/docker-storage-recommendation/\n2. https://docs.docker.com/storage/'},
@@ -480,7 +480,7 @@ def extract_kdes_test():
     for yaml_filename in yaml_filenames:
         yamlfile = Path("test_outputs\\" + yaml_filename)
         yamlfile.unlink(missing_ok=True)
-    resultin_kdes = extract_kdes(extract_text_from_two_pdfs("docker-cis-v0Test.pdf", "docker-cis-v1Test.pdf"), pipeline("text-generation", model="google/gemma-3-1b-it", device_map="auto", dtype="auto"), output_folder_name="test_outputs")
+    resultin_kdes = extract_kdes(extract_text_from_two_pdfs("extractor/docker-cis-v0Test.pdf", "extractor/docker-cis-v1Test.pdf"), pipeline("text-generation", model="google/gemma-3-1b-it", device_map="auto", dtype="auto"), output_folder_name="test_outputs")
     assert(isinstance(resultin_kdes, dict))
     for yaml_file in yaml_filenames:
         assert(Path("test_outputs\\" + yaml_file).is_file())
@@ -490,7 +490,7 @@ def text_dump_test():
     for file_name in filenames:
         text_file = Path("test_outputs\\" + file_name)
         text_file.unlink(missing_ok=True)
-    text_dump(extract_kdes(extract_text_from_two_pdfs("docker-cis-v0Test.pdf", "docker-cis-v1Test.pdf"), pipeline("text-generation", model="google/gemma-3-1b-it", device_map="auto", dtype="auto"), output_folder_name="test_outputs"), output_folder_name="test_outputs")
+    text_dump(extract_kdes(extract_text_from_two_pdfs("extractor/docker-cis-v0Test.pdf", "extractor/docker-cis-v1Test.pdf"), pipeline("text-generation", model="google/gemma-3-1b-it", device_map="auto", dtype="auto"), output_folder_name="test_outputs"), output_folder_name="test_outputs")
     for filename in filenames:
         assert(Path("test_outputs\\" + filename).is_file())
 
