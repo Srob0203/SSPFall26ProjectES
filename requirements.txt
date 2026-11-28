@@ -4,3 +4,4 @@ pandas
 pypdf
 PyYAML
 torch
+accelerate
