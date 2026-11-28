@@ -1,6 +1,6 @@
 import sys
 import unittest
-from comparator import *  
+from comparator.comparator import *  
 import yaml
 #test input data for comparator functions
 data = [
@@ -8,9 +8,9 @@ data = [
         "element1":{
             "name":"other",
               "requirements":[
-                 "reqx"
-                 "req",
-                 "req3"
+                    "reqx"
+                    "req",
+                    "req3"
               ]
                 
         },
@@ -145,7 +145,7 @@ def create_yaml():
     return "test_input.yaml", "test_input1.yaml"
 
 
-class TestComparator(unittest.TestCase):
+class ComparatorTestCases(unittest.TestCase):
     def test_function1(self):
         #create files
 

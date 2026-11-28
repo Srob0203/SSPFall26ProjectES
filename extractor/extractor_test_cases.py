@@ -483,15 +483,15 @@ class ExtractorTestCases(TestCase):
     """
         self.assertEqual(chain_of_thought_prompt("Section1"), expected_cot_prompt)
 
-    # def extract_kdes_test(self):
-    #     yaml_filenames = ["cis-r0Test-kdes.yaml", "cis-r1Test-kdes.yaml"]
-    #     for yaml_filename in yaml_filenames:
-    #         yamlfile = Path("extractor\\test_outputs\\" + yaml_filename)
-    #         yamlfile.unlink(missing_ok=True)
-    #     resultin_kdes = extract_kdes(expected_extracted_text, pipeline("text-generation", model="google/gemma-3-1b-it", device_map="auto", dtype="auto"), output_folder_name="test_outputs")
-    #     self.assertIsInstance(resultin_kdes, dict)
-    #     for yaml_file in yaml_filenames:
-    #         self.assertTrue(Path("extractor\\test_outputs\\" + yaml_file).is_file(), yaml_file + " was not created")
+    def extract_kdes_test(self):
+        yaml_filenames = ["cis-r0Test-kdes.yaml", "cis-r1Test-kdes.yaml"]
+        for yaml_filename in yaml_filenames:
+            yamlfile = Path("extractor\\test_outputs\\" + yaml_filename)
+            yamlfile.unlink(missing_ok=True)
+        resultin_kdes = extract_kdes(expected_extracted_text, pipeline("text-generation", model="google/gemma-3-1b-it", device_map="auto", dtype="auto"), output_folder_name="test_outputs", iteration = "0Test")
+        self.assertIsInstance(resultin_kdes, dict)
+        for yaml_file in yaml_filenames:
+            self.assertTrue(Path("extractor\\test_outputs\\" + yaml_file).is_file(), yaml_file + " was not created")
 
     def test_text_dump(self):
         filenames = ["docker-cis-v0Test_zero_shot_prompt.txt", "docker-cis-v0Test_few_shot_prompt.txt", "docker-cis-v0Test_chain_of_thought_prompt.txt", "docker-cis-v1Test_zero_shot_prompt.txt", "docker-cis-v1Test_few_shot_prompt.txt", "docker-cis-v1Test_chain_of_thought_prompt.txt"]

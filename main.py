@@ -2,7 +2,7 @@ from argparse import ArgumentParser
 from transformers import pipeline
 from extractor.extractor import extract_text_from_two_pdfs, extract_kdes, text_dump
 from extractor.extractor_test_cases import extractor_test
-import comparator
+import comparator.comparator as comparator
 import executor
 import testTask3
 import testTask2

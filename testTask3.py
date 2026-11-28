@@ -3,7 +3,7 @@ import sys
 
 import executor
 import unittest
-from comparator import *  
+from comparator.comparator import *  
 import pandas as pd
 
 class TestComparator(unittest.TestCase):
