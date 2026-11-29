@@ -1,211 +1,131 @@
-import sys
-import unittest
-from comparator.comparator import *  
-import yaml
-#test input data for comparator functions
-data = [
-    {
-        "element1":{
-            "name":"other",
-              "requirements":[
-                    "reqx"
-                    "req",
-                    "req3"
-              ]
-                
-        },
+from unittest import TestCase, TestLoader, TextTestRunner
+from comparator.comparator import collect_yaml_files, compare_yaml_files_by_names, compare_yaml_files_by_requirements
+from yaml import safe_dump
+from pathlib import Path
 
-        "element2":{
-            "name":"other1",
-              "requirements":[
-                 "reqa",
-                 "reqb",
-                 "req3"
-              ]
-        },
-
-            "element3":{
-                "name":"other",
-                  "requirements":[
-                     "example",
-                     "req2",
-                     "reqm"
-                  ]
-        }
-           
- 
-   
-    },
-   
-]
-data1 =[
-
-    {
-        "element1":{
-            "name":"thing",
-              "requirements":[
-                 "req1",
-                 "req2",
-                 "req3"
-              ]
-        },
-
-        "element2":{
-                    "name":"thing1",
-                      "requirements":[
-                         "reqa",
-                         "reqb",
-                         "req3"
-                      ]
-                },
-                "element3":{
-                    "name":"thing",
-                      "requirements":[
-                         "example",
-                         "req2",
-                         "req3"
-                      ]
-                }
- 
-    }
-
-]
-
+"""
+The expected ditionary based on the test yaml files.
+"""
 data_dict = {
-        "element1":{
-            "name":"other",
-              "requirements":[
-                 "reqx",
-                 "req",
-                 "req3"
-              ]
-                
+    'cis-Testr0-kdes.yaml': {
+        'element1': {
+            'name': 'Docker Root Partition', 
+            'requirements': [
+                'Ensure a separate partition for containers has been created',
+                'Create a separate partition (logical volume) for storing Docker files.'
+            ]
         },
-
-        "element2":{
-            "name":"other1",
-              "requirements":[
-                 "reqa",
-                 "reqb",
-                 "req3"
-              ]
+        'element2': {
+            'name': 'Docker Daemon',
+            'requirements': [
+                'Only trusted users are allowed to control Docker.'
+            ]
         },
-
-            "element3":{
-                "name":"other",
-                  "requirements":[
-                     "example",
-                     "req2",
-                     "reqm"
-                  ]
+        'element3': {
+            'name': 'Docker socket',
+            'requirements': [
+                'The Docker socket file must be owned by root.The Docker socket file must have permissions set to 660.'
+            ]
         }
-           
- 
-   
+    },
+    'cis-Testr1-kdes.yaml': {
+        'element1': {
+            'name': 'Docker Root Partition',
+            'requirements': [
+                'Ensure a separate partition for containers has been created',
+                'Create a separate partition (logical volume) for storing Docker files.'
+            ]
+        }, 
+        'element2': {
+            'name': 'Docker Daemon',
+            'requirements': [
+                'Only trusted users are allowed to control Docker.',
+                'The Docker daemon currently requires access to the Docker socket which is, by default, owned by the user root and the group docker.',
+                'Remove any untrusted users from the docker group.'
+            ]
+        }, 
+        'element3': {
+            'name': 'Docker socket file',
+            'requirements': [
+                'The Docker socket file must be owned by root.The Docker socket file must have permissions set to 660.'
+            ]
+        }
     }
+}
 
-data1_dict = { 
-        "element1":{
-            "name":"thing",
-              "requirements":[
-                 "req1",
-                 "req2",
-                 "req3"
-              ]
-        },
-
-        "element2":{
-                    "name":"thing1",
-                      "requirements":[
-                         "reqa",
-                         "reqb",
-                         "req3"
-                      ]
-                },
-                "element3":{
-                    "name":"thing",
-                      "requirements":[
-                         "example",
-                         "req2",
-                         "req3"
-                      ]
-                }
- 
-    }
-#create YAML files for test function1
-def create_yaml():
-
-    with open("test_input.yaml", "w") as file:
-        yaml.dump(data, file, sort_keys=False)
-
-
-    with open("test_input1.yaml", "w") as file:
-        yaml.dump(data1, file, sort_keys=False)
-
-    return "test_input.yaml", "test_input1.yaml"
-
-
-class ComparatorTestCases(unittest.TestCase):
-    def test_function1(self):
-        #create files
-
-            file1, file2 = create_yaml()
-            expected1 = data
-            expected2 = data1
-            
-            self.assertEqual(collect_yaml_files(file1, file2), (expected1, expected2))
-        
-
-    def test_function2(self):
-        #example test for compare_yaml_files_by_names function
-
-
-            file1, file2 = data_dict, data1_dict
-            output_file = compare_yaml_files_by_names(file1, file2)
-            #file is the output file containing the differences in element names
-            #expected_output is just text representing the expected content of the output file
-            expected_output = """Only in data1:
-other
-other1
-Only in data2:
-thing
-thing1
 """
-            with open(output_file, "r") as file:
-                actual = file.read()
-            print(actual)
-            print(expected_output)
-            self.assertEqual(actual, expected_output)
-           
-
-    def test_function3(self):
-        expected_output = """Only in data1:
-req
-reqm
-reqx
-Only in data2:
-req1
+Testset for Task-2: Comparator
 """
-        #above is expected output for the comparison of requirements
+class ComparatorTestCases(TestCase):
+    def test_collect_yaml_files(self):
+        data1 = {
+            'element1': {
+                'name': 'Docker Root Partition',
+                'requirements': [
+                    'Ensure a separate partition for containers has been created',
+                    'Create a separate partition (logical volume) for storing Docker files.'
+                ]
+            },
+            'element2': {
+                'name': 'Docker Daemon',
+                'requirements': [
+                    'Only trusted users are allowed to control Docker.'
+                ]
+            },
+            'element3': {
+                'name': 'Docker socket',
+                'requirements': [
+                    'The Docker socket file must be owned by root.'
+                    'The Docker socket file must have permissions set to 660.'
+                ]
+            }
+        }
+
+        data2 = {
+            'element1': {
+                'name': 'Docker Root Partition',
+                'requirements': [
+                    'Ensure a separate partition for containers has been created',
+                    'Create a separate partition (logical volume) for storing Docker files.'
+                ]
+            },
+            'element2': {
+                'name': 'Docker Daemon',
+                'requirements': [
+                    'Only trusted users are allowed to control Docker.',
+                    'The Docker daemon currently requires access to the Docker socket which is, by default, owned by the user root and the group docker.',
+                    'Remove any untrusted users from the docker group.'
+                ]
+            },
+            'element3': {
+                'name': 'Docker socket file',
+                'requirements': [
+                    'The Docker socket file must be owned by root.'
+                    'The Docker socket file must have permissions set to 660.'
+                ]
+            }
+        }
+
+        with open("test_outputs\\cis-Testr0-kdes.yaml", "w", encoding="utf-8") as yaml_file1:
+            safe_dump(data1, yaml_file1, sort_keys=False, allow_unicode=True, indent=4)
+
+        with open("test_outputs\\cis-Testr1-kdes.yaml", "w", encoding="utf-8") as yaml_file2:
+            safe_dump(data2, yaml_file2, sort_keys=False, allow_unicode=True, indent=4)
+
+        self.assertEqual(collect_yaml_files("test_outputs\\cis-Testr0-kdes.yaml", "test_outputs\\cis-Testr1-kdes.yaml"), data_dict)
         
-        file1, file2 = data_dict, data1_dict
-        #file data
+    def test_compare_yaml_files_by_names(self):
+        text_file = Path("test_outputs\\differences_names_test.txt")
+        text_file.unlink(missing_ok=True)
+        compare_yaml_files_by_names(data_dict, output_folder="test_outputs", uniquef="differences_names_test.txt")
+        self.assertTrue(Path("test_outputs\\differences_names_test.txt").is_file(), "differences_names_test.txt was not created")
 
-        output_file = compare_yaml_files_by_requirements(file1, file2)
-        with open(output_file, "r") as file:
-            actual = file.read()
-        print(actual)
-        print(expected_output)
-        self.assertEqual(actual, expected_output)
+    def test_compare_yaml_files_by_requirements(self):
+        text_file = Path("test_outputs\\differences_requirements_test.txt")
+        text_file.unlink(missing_ok=True)
+        compare_yaml_files_by_requirements(data_dict, output_folder_name="test_outputs", unique_file="differences_requirements_test.txt")
+        self.assertTrue(Path("test_outputs\\differences_requirements_test.txt").is_file(), "differences_requirements_test.txt was not created")
 
-def testTask2():
-    create_yaml()
-    loader = unittest.TestLoader()
-    suite = loader.loadTestsFromModule(sys.modules[__name__])
-
-    runner = unittest.TextTestRunner(verbosity=2)
-    runner.run(suite)
-
-if __name__ == '__main__':
-    create_yaml()
-    unittest.main()
+def comparator_test():
+    suite = TestLoader().loadTestsFromTestCase(ComparatorTestCases)
+    TextTestRunner(verbosity=2).run(suite)

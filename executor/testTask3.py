@@ -1,7 +1,7 @@
 #test executor.py
 import sys
 
-import executor
+import executor.executor
 import unittest
 from comparator.comparator import *  
 import pandas as pd

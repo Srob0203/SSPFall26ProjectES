@@ -13,5 +13,5 @@ element2:
 element3:
     name: Docker socket file
     requirements:
-    - The Docker socket file must be owned by root.
-    - The Docker socket file must have permissions set to 660.
+    - The Docker socket file must be owned by root.The Docker socket file must have
+        permissions set to 660.

@@ -44,7 +44,7 @@ def compare_yaml_files_by_names(data_dictionary: dict[str, dict[str, dict[str, s
     only_in_data2 = list(set(names2) - set(names1))
 
     if output_folder:
-        text_directory_name = Path(__file__).resolve().parent / output_folder
+        text_directory_name = Path(output_folder)
         text_directory_name.mkdir(parents=True, exist_ok=True)
         text_filename = text_directory_name / uniquef
     else:
@@ -96,7 +96,7 @@ def compare_yaml_files_by_requirements(dictionary_data: dict[str, dict[str, dict
     common = list(set(list(dict_1.keys())) & set(list(dict_2.keys())))
 
     if output_folder_name:
-        text_directory = Path(__file__).resolve().parent / output_folder_name
+        text_directory = Path(output_folder_name)
         text_directory.mkdir(parents=True, exist_ok=True)
         filename = text_directory / unique_file
     else:

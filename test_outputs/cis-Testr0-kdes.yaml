@@ -1,0 +1,14 @@
+element1:
+    name: Docker Root Partition
+    requirements:
+    - Ensure a separate partition for containers has been created
+    - Create a separate partition (logical volume) for storing Docker files.
+element2:
+    name: Docker Daemon
+    requirements:
+    - Only trusted users are allowed to control Docker.
+element3:
+    name: Docker socket
+    requirements:
+    - The Docker socket file must be owned by root.The Docker socket file must have
+        permissions set to 660.

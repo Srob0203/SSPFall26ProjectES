@@ -3,18 +3,19 @@ import pandas as pd
 import zipfile
 import json
 import pathlib
-
 from yaml import scan
+
 #create function that takes two txt files as input
-def compare_txt_files(file1_path, file2_path):
+def collect_txt_files(file1_path, file2_path):
     with open(file1_path, 'r') as file1:
         name_lines = file1.readlines()
+
     with open(file2_path, 'r') as file2:
         req_lines = file2.readlines()
+
     return name_lines, req_lines
 
 #use output from compare_txt_files to check if there are any differences
-
 def check_differences(name_lines, req_lines):
 
     output_file = "results.txt"
@@ -218,7 +219,7 @@ def create_csv(results_df):
             print("STDERR:", scan.stderr[:2000])
 #default driver
 def run_executor(file1, file2):
-    lines1, lines2 = compare_txt_files(file1, file2)
+    lines1, lines2 = collect_txt_files(file1, file2)
     output_file = check_differences(lines1, lines2)
     results_df = execute_hadolint(output_file)
     output_csv = create_csv(results_df)
@@ -227,7 +228,7 @@ def run_executor(file1, file2):
 if __name__ == "__main__":
     file1_path = "differences_names.txt"
     file2_path = "differences_requirements.txt"
-    name_lines, req_lines = compare_txt_files(file1_path, file2_path)
+    name_lines, req_lines = collect_txt_files(file1_path, file2_path)
     output_file = check_differences(name_lines, req_lines)
     print(f"Results written to {output_file}")
     with open(output_file, "r", encoding="utf-8") as f:

@@ -1,6 +1,6 @@
 from pathlib import Path
 from pypdf import PdfReader
-from re import compile, IGNORECASE, sub, fullmatch, split
+from re import compile, IGNORECASE, sub, fullmatch
 from json import loads, JSONDecodeError
 from transformers import TextGenerationPipeline
 from transformers.pipelines.pt_utils import KeyDataset
@@ -781,7 +781,7 @@ def extract_kdes(extracted_documents: dict[str, dict[str, dict[str, str]]], pipe
 
         # Creates new YAML files for the generated output.
         if output_folder_name:
-            yaml_directory = Path(__file__).resolve().parent / output_folder_name
+            yaml_directory = Path(output_folder_name)
             yaml_directory.mkdir(parents=True, exist_ok=True)
             filename = yaml_directory / f"cis-r{iteration}-kdes.yaml"
 
@@ -834,7 +834,7 @@ def text_dump(dictionary : dict[str, dict[str, dict[str, dict[str, str | list[st
 
                 text += f"]}},\n"
 
-            text_directory = Path(__file__).resolve().parent / output_folder_name
+            text_directory = Path(output_folder_name)
             text_directory.mkdir(parents=True, exist_ok=True)
 
             with open(text_directory / f"{each_document.removesuffix('.pdf')}_{prompt_name}.txt", 'w', encoding='utf-8') as text_file:

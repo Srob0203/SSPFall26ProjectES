@@ -485,19 +485,24 @@ class ExtractorTestCases(TestCase):
 
     def extract_kdes_test(self):
         yaml_filenames = ["cis-r0Test-kdes.yaml", "cis-r1Test-kdes.yaml"]
+
         for yaml_filename in yaml_filenames:
-            yamlfile = Path("extractor\\test_outputs\\" + yaml_filename)
+            yamlfile = Path("test_outputs\\" + yaml_filename)
             yamlfile.unlink(missing_ok=True)
+
         resultin_kdes = extract_kdes(expected_extracted_text, pipeline("text-generation", model="google/gemma-3-1b-it", device_map="auto", dtype="auto"), output_folder_name="test_outputs", iteration = "0Test")
         self.assertIsInstance(resultin_kdes, dict)
+
         for yaml_file in yaml_filenames:
-            self.assertTrue(Path("extractor\\test_outputs\\" + yaml_file).is_file(), yaml_file + " was not created")
+            self.assertTrue(Path("test_outputs\\" + yaml_file).is_file(), yaml_file + " was not created")
 
     def test_text_dump(self):
         filenames = ["docker-cis-v0Test_zero_shot_prompt.txt", "docker-cis-v0Test_few_shot_prompt.txt", "docker-cis-v0Test_chain_of_thought_prompt.txt", "docker-cis-v1Test_zero_shot_prompt.txt", "docker-cis-v1Test_few_shot_prompt.txt", "docker-cis-v1Test_chain_of_thought_prompt.txt"]
+
         for file_name in filenames:
-            text_file = Path("extractor\\test_outputs\\" + file_name)
+            text_file = Path("test_outputs\\" + file_name)
             text_file.unlink(missing_ok=True)
+
         example_kdes = {
             'docker-cis-v0Test.pdf': {
                 'zero_shot_prompt': {
@@ -575,8 +580,9 @@ class ExtractorTestCases(TestCase):
             }
         }
         text_dump(example_kdes, output_folder_name="test_outputs")
+        
         for filename in filenames:
-            self.assertTrue(Path("extractor\\test_outputs\\" + filename).is_file(), filename + " was not created")
+            self.assertTrue(Path("test_outputs\\" + filename).is_file(), filename + " was not created")
 
 def extractor_test():
     suite = TestLoader().loadTestsFromTestCase(ExtractorTestCases)
