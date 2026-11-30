@@ -2,10 +2,11 @@ from pathlib import Path
 from pypdf import PdfReader
 from re import compile, IGNORECASE, sub, fullmatch
 from json import loads, JSONDecodeError
-from transformers import TextGenerationPipeline
+from transformers import TextGenerationPipeline, pipeline
 from transformers.pipelines.pt_utils import KeyDataset
 from datasets import Dataset
 from yaml import safe_dump
+from os import getenv
 
 """
 Task-1: Extractor
@@ -839,3 +840,9 @@ def text_dump(dictionary : dict[str, dict[str, dict[str, dict[str, str | list[st
 
             with open(text_directory / f"{each_document.removesuffix('.pdf')}_{prompt_name}.txt", 'w', encoding='utf-8') as text_file:
                 text_file.write(text)
+
+def extractor(path1, path2):
+    sections_from_passed_documents = extract_text_from_two_pdfs(path1, path2)
+    pipe = pipeline("text-generation", model="google/gemma-3-1b-it", device_map="auto", dtype="auto", token=getenv("HF_TOKEN"))
+    KDEs_found_in_documents = extract_kdes(sections_from_passed_documents, pipe)
+    text_dump(KDEs_found_in_documents)

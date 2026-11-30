@@ -37,7 +37,7 @@ Takes in the content of the YAML files and finds all the names that are not the 
 """
 def compare_yaml_files_by_names(data_dictionary: dict[str, dict[str, dict[str, str | list[str]]]], output_folder: str = "", uniquef: str = "differences_names.txt") -> None:
     # Extract names and compare
-    keys = list(data_dictionary.keys())
+    keys = list(sorted(data_dictionary.keys()))
     names1 = [value1['name'].lower().rstrip(punctuation) for value1 in data_dictionary[keys[0]].values()]
     names2 = [value2['name'].lower().rstrip(punctuation) for value2 in data_dictionary[keys[1]].values()]
     only_in_data1 = list(set(names1) - set(names2))
@@ -82,7 +82,7 @@ None: None -> Creates a TXT file.
 Takes in the content of the YAML files and finds all the requirements that are different.
 """
 def compare_yaml_files_by_requirements(dictionary_data: dict[str, dict[str, dict[str, str | list[str]]]], output_folder_name: str = "", unique_file: str = "differences_requirements.txt") -> None:
-    dict_keys = list(dictionary_data.keys())
+    dict_keys = list(sorted(dictionary_data.keys()))
     dict_1 = {}
     dict_2 = {}
 
@@ -145,3 +145,8 @@ def compare_yaml_files_by_requirements(dictionary_data: dict[str, dict[str, dict
 
             for only2 in differences_2:
                 file.write(f"\n{only2}")
+
+def comparator():
+    content = collect_yaml_files(Path("cis-r0-kdes.yaml"), Path("cis-r1-kdes.yaml"))
+    compare_yaml_files_by_names(content)
+    compare_yaml_files_by_requirements(content)

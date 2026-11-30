@@ -1,0 +1,36 @@
+Only in cis-r0-kdes.yaml:
+
+audit configuration
+net_bind_service
+audit_write
+fowner
+fsetid
+audit rule for docker files and directories
+kill
+setfcap
+dockerauth
+16.7
+administrator
+logging configuration
+chown
+docker container partition
+base_device_size
+hardening
+content trust
+setgid
+setpcap
+file ownership and permissions
+dac_override
+sys_chroot
+docker engine
+mknod
+
+Only in cis-r1-kdes.yaml:
+
+audit: execute the command stat -c %u:%g /usr/lib/systemd/system/docker.service | grep -v root:root to verify that the file is owned and group owned by root
+dockerauthplugin
+docker directory permissions
+docker root partition
+remediation: execute chown root:root /usr/lib/systemd/system/docker.service to set the ownership and group ownership of the file to root
+dm.basesize
+auditing
