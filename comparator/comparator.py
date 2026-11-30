@@ -22,8 +22,8 @@ def collect_yaml_files(file1_path: Path, file2_path: Path) -> dict[str, dict[str
         data_from_file2 = safe_load(file2)
 
     return {
-        str(file1_path).split("\\")[-1]: data_from_file1,
-        str(file2_path).split("\\")[-1]: data_from_file2
+        str(file1_path).split("/")[-1]: data_from_file1,
+        str(file2_path).split("/")[-1]: data_from_file2
     }
 
 """

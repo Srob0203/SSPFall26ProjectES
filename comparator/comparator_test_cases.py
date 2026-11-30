@@ -106,16 +106,16 @@ class ComparatorTestCases(TestCase):
             }
         }
 
-        with open("test_outputs\\cis-Testr0-kdes.yaml", "w", encoding="utf-8") as yaml_file1:
+        with open("test_outputs/cis-Testr0-kdes.yaml", "w", encoding="utf-8") as yaml_file1:
             safe_dump(data1, yaml_file1, sort_keys=True, allow_unicode=True, indent=4)
 
-        with open("test_outputs\\cis-Testr1-kdes.yaml", "w", encoding="utf-8") as yaml_file2:
+        with open("test_outputs/cis-Testr1-kdes.yaml", "w", encoding="utf-8") as yaml_file2:
             safe_dump(data2, yaml_file2, sort_keys=True, allow_unicode=True, indent=4)
 
-        self.assertEqual(collect_yaml_files("test_outputs\\cis-Testr0-kdes.yaml", "test_outputs\\cis-Testr1-kdes.yaml"), data_dict)
+        self.assertEqual(collect_yaml_files("test_outputs/cis-Testr0-kdes.yaml", "test_outputs/cis-Testr1-kdes.yaml"), data_dict)
         
     def test_compare_yaml_files_by_names(self):
-        text_file = Path("test_outputs\\differences_names_test.txt")
+        text_file = Path("test_outputs/differences_names_test.txt")
         text_file.unlink(missing_ok=True)
         expected_name_difference = """Only in cis-Testr0-kdes.yaml:
 
@@ -125,12 +125,12 @@ Only in cis-Testr1-kdes.yaml:
 
 docker socket file"""
         compare_yaml_files_by_names(data_dict, output_folder="test_outputs", uniquef="differences_names_test.txt")
-        with open("test_outputs\\differences_names_test.txt", "r") as name_file:
+        with open("test_outputs/differences_names_test.txt", "r") as name_file:
             actual_name_difference = name_file.read()
         self.assertEqual(actual_name_difference, expected_name_difference)
 
     def test_compare_yaml_files_by_requirements(self):
-        text_file = Path("test_outputs\\differences_requirements_test.txt")
+        text_file = Path("test_outputs/differences_requirements_test.txt")
         text_file.unlink(missing_ok=True)
         expected_requirement_difference = """Only in cis-Testr1-kdes.yaml:
 (NAME, REQU)
@@ -138,7 +138,7 @@ docker socket file"""
 ('docker daemon', 'the docker daemon currently requires access to the docker socket which is, by default, owned by the user root and the group docker')
 ('docker daemon', 'remove any untrusted users from the docker group')"""
         compare_yaml_files_by_requirements(data_dict, output_folder_name="test_outputs", unique_file="differences_requirements_test.txt")
-        with open("test_outputs\\differences_requirements_test.txt", "r") as rquirement_file:
+        with open("test_outputs/differences_requirements_test.txt", "r") as rquirement_file:
             actual_requirement_difference = rquirement_file.read()
         self.assertEqual(actual_requirement_difference, expected_requirement_difference)
 

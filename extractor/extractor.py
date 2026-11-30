@@ -171,7 +171,7 @@ def extract_text_from_two_pdfs(document1: str, document2: str) -> dict[str, dict
                         "content": "\n".join(current_content).strip()
                     }
 
-            documents[document.split("\\")[-1]] = sections
+            documents[document.split("/")[-1]] = sections
 
         except ValueError:
             raise
