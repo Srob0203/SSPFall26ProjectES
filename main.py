@@ -4,6 +4,7 @@ from extractor.extractor_test_cases import extractor_test
 from comparator.comparator import comparator
 from comparator.comparator_test_cases import comparator_test
 from executor.executor import executor
+from executor.testTask3 import testTask3
 # import testTask3
 
 def main():
@@ -21,9 +22,9 @@ def main():
         comparator_test()
         return
     
-    # if args.test == "Executor":
-    #     testTask3.testTask3()
-    #     return
+    if args.test == "Executor":
+         testTask3()
+         return
 
     if args.test is None and (args.path1 is None or args.path2 is None):
         parser.error("Pass two documents to compare")

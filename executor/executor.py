@@ -25,7 +25,7 @@ def check_differences(name_lines, req_lines):
         with open(output_file, "w", encoding="utf-8") as file:
             file.write(result)
                 
-        return
+        return output_file
 
     else:
         # Combine the report contents, excluding section headings.
@@ -798,6 +798,7 @@ def check_differences(name_lines, req_lines):
     # Write the result to the output file.
     with open(output_file, "w", encoding="utf-8") as file:
         file.write(result + "\n")
+    return output_file
 
 def execute_hadolint(file_path, file_to_check):
     zip_path = "dockerfiles.zip"
@@ -869,6 +870,7 @@ def execute_hadolint(file_path, file_to_check):
 def create_csv(results_df):
     output_file = "results.csv"
     results_df.to_csv(output_file, index=False)
+    return output_file
 
 def executor():
     name_lines, req_lines = collect_txt_files("differences_names.txt", "differences_requirements.txt")

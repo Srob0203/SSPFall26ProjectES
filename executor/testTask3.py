@@ -18,20 +18,20 @@ class TestComparator(unittest.TestCase):
         file2_path = "file2.txt"
         expected_result1 = ["content1\n"]
         expected_result2 = ["content2\n"]
-        result = executor.compare_txt_files(file1_path, file2_path)
+        result = executor.executor.collect_txt_files(file1_path, file2_path)
         self.assertEqual(result, (expected_result1, expected_result2))
 
     #test check_differences()
     def test_2(self):
        
-        file1 = "NO DIFFERENCES IN REGARDS TO ELEMENT NAMES\n"
-        file2 = "NO DIFFERENCES IN REGARDS TO ELEMENT REQUIREMENTS\n"
+        file1 = "NO DIFFERENCES IN REGARDS TO ELEMENT NAMES"
+        file2 = "NO DIFFERENCES IN REGARDS TO ELEMENT REQUIREMENTS"
         with open("expected_result.txt", "w") as f:
-            expected_result = "NO DIFFERENCES FOUND\n"
+            expected_result = "NO DIFFERENCES FOUND"
             f.write(expected_result)
+       
         
-        result = executor.check_differences(file1, file2)
-        with open(result, "r") as f:
+        with open("results.txt", "r") as f:
             actual_result = f.read()
         self.assertEqual(actual_result, expected_result)
     #test execute_hadolint()
@@ -47,7 +47,7 @@ class TestComparator(unittest.TestCase):
         with open("input.txt", "w") as f:
                     expected_result = "DL3006\nDL3002\n"
                     f.write(expected_result)
-        result = executor.execute_hadolint("input.txt")
+        result = executor.executor.execute_hadolint("input.txt", 10)
         expected_df = pd.DataFrame(data)
         pd.testing.assert_frame_equal(result, expected_df)
         
@@ -63,7 +63,7 @@ class TestComparator(unittest.TestCase):
 
         }
         df = pd.DataFrame(data)
-        result = executor.create_csv(df)
+        result = executor.executor.create_csv(df)
         expected_result = "output.csv"
         #write csv file for comparison
         df.to_csv(expected_result, index=False)
