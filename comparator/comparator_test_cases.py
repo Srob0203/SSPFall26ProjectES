@@ -11,8 +11,8 @@ data_dict = {
         'element1': {
             'name': 'Docker Root Partition', 
             'requirements': [
-                'Ensure a separate partition for containers has been created',
-                'Create a separate partition (logical volume) for storing Docker files.'
+                'Create a separate partition (logical volume) for storing Docker files.',
+                'Ensure a separate partition for containers has been created'
             ]
         },
         'element2': {
@@ -32,16 +32,16 @@ data_dict = {
         'element1': {
             'name': 'Docker Root Partition',
             'requirements': [
-                'Ensure a separate partition for containers has been created',
-                'Create a separate partition (logical volume) for storing Docker files.'
+                'Create a separate partition (logical volume) for storing Docker files.',
+                'Ensure a separate partition for containers has been created'
             ]
         }, 
         'element2': {
             'name': 'Docker Daemon',
             'requirements': [
                 'Only trusted users are allowed to control Docker.',
-                'The Docker daemon currently requires access to the Docker socket which is, by default, owned by the user root and the group docker.',
-                'Remove any untrusted users from the docker group.'
+                'Remove any untrusted users from the docker group.',
+                'The Docker daemon currently requires access to the Docker socket which is, by default, owned by the user root and the group docker.'
             ]
         }, 
         'element3': {
@@ -107,9 +107,13 @@ class ComparatorTestCases(TestCase):
         }
 
         with open("test_outputs/cis-Testr0-kdes.yaml", "w", encoding="utf-8") as yaml_file1:
+            for element in data1:
+                data1[element]['requirements'] = sorted(data1[element]['requirements'])
             safe_dump(data1, yaml_file1, sort_keys=True, allow_unicode=True, indent=4)
 
         with open("test_outputs/cis-Testr1-kdes.yaml", "w", encoding="utf-8") as yaml_file2:
+            for element in data1:
+                data1[element]['requirements'] = sorted(data1[element]['requirements'])
             safe_dump(data2, yaml_file2, sort_keys=True, allow_unicode=True, indent=4)
 
         self.assertEqual(collect_yaml_files("test_outputs/cis-Testr0-kdes.yaml", "test_outputs/cis-Testr1-kdes.yaml"), data_dict)
@@ -135,8 +139,8 @@ docker socket file"""
         expected_requirement_difference = """Only in cis-Testr1-kdes.yaml:
 (NAME, REQU)
 
-('docker daemon', 'the docker daemon currently requires access to the docker socket which is, by default, owned by the user root and the group docker')
-('docker daemon', 'remove any untrusted users from the docker group')"""
+('docker daemon', 'remove any untrusted users from the docker group')
+('docker daemon', 'the docker daemon currently requires access to the docker socket which is, by default, owned by the user root and the group docker')"""
         compare_yaml_files_by_requirements(data_dict, output_folder_name="test_outputs", unique_file="differences_requirements_test.txt")
         with open("test_outputs/differences_requirements_test.txt", "r") as rquirement_file:
             actual_requirement_difference = rquirement_file.read()

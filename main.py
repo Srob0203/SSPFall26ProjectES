@@ -26,7 +26,7 @@ def main():
     #     return
 
     if args.test is None and (args.path1 is None or args.path2 is None):
-            parser.error("Pass two documents to compare")
+        parser.error("Pass two documents to compare")
 
     
     path1 = args.path1

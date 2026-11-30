@@ -1,8 +1,8 @@
 element1:
     name: Docker Root Partition
     requirements:
-    - Ensure a separate partition for containers has been created
     - Create a separate partition (logical volume) for storing Docker files.
+    - Ensure a separate partition for containers has been created
 element2:
     name: Docker Daemon
     requirements:
