@@ -1,30 +1,38 @@
 from extractor.extractor import extract_text_from_two_pdfs, zero_shot_prompt, few_shot_prompt, chain_of_thought_prompt, extract_kdes, text_dump
 from pathlib import Path
 from transformers import pipeline
+from unittest import TestCase, TestLoader, TextTestRunner
 
-def extract_text_test():
-    test_path1 = f"extractor/docker-cis-v0Test.pdf"
-    test_path2 = f"extractor/docker-cis-v1Test.pdf"
-    expected_result = {
-        'extractor/docker-cis-v0Test.pdf': {
-                '1.1.1': {
-                    'title': 'Ensure a separate partition for containers has been created',
-                    'content': '(Manual)\nProfile Applicability:\nLevel 1 - Docker - Linux\nDescription:\nAll Docker containers and their data and metadata is stored under /var/lib/docker\ndirectory. By default, /var/lib/docker should be mounted under either the / or /var\npartitions dependent on how the Linux operating system in use is configured.\nRationale:\nDocker depends on /var/lib/docker as the default directory where all Docker related\nfiles, including the images, are stored. This directory could fill up quickly causing both\nDocker and the host to become unusable. For this reason, you should create a separate\npartition (logical volume) for storing Docker files.\nImpact:\nNone.\nAudit:\nAt the Docker host execute one of the below commands:\ngrep \'/var/lib/docker\\s\' /proc/mounts\nThis should return the partition details for the /var/lib/docker mountpoint.\nmountpoint -- "$(docker info -f \'{{ .DockerRootDir }}\')"\nThis should return whether the configured root directory is a mount point.\nRemediation:\nFor new installations, you should create a separate partition for the /var/lib/docker\nmount point. For systems which have already been installed, you should use the Logical\nVolume Manager (LVM) within Linux to create a new partition.\nDefault Value:\nBy default, /var/lib/docker is mounted under the / or /var partitions dependent on\nhow the OS is configured.\nReferences:\n1. https://www.projectatomic.io/docs/docker-storage-recommendation/\n2. https://docs.docker.com/storage/'},
-                '1.1.2': {
-                    'title': 'Ensure only trusted users are allowed to control Docker',
-                    'content': 'daemon (Manual)\nProfile Applicability:\nLevel 1 - Docker - Linux\nDescription:\nThe Docker daemon currently requires access to the Docker socket which is, by default,\nowned by the user root and the group docker.\nRationale:\nDocker allows you to share a directory between the Docker host and a guest container\nwithout limiting the access rights of the container. This means that you can start a\ncontainer and map the / directory on your host to the container. The container would\nthen be able to modify your host file system without any restrictions. This means that\nyou could gain elevated privileges simply by being a member of the docker group and\nsubsequently start a container which maps the root / directory on the host.\nImpact:\nProvided the proceeding instructions are implemented, rights to build and execute\ncontainers as normal user would be restricted.\nAudit:\nExecute the following command on the docker host and ensure that only trusted users\nare members of the docker group.\ngetent group docker\nRemediation:\nYou should remove any untrusted users from the docker group. Additionally, you should\nnot create a mapping of sensitive directories from the host to container volumes.\nDefault Value:\nNot Applicable\nReferences:\n1. https://docs.docker.com/engine/security/#docker-daemon-attack-surface\n2. http://www.projectatomic.io/blog/2015/08/why-we-dont-let-non-root-users-run-\ndocker-in-centos-fedora-or-rhel/'}},
-        'extractor/docker-cis-v1Test.pdf': {
-                '1.1.1': {
-                    'title': 'Ensure a separate partition for containers has been created',
-                    'content': '(Manual)\nProfile Applicability:\nLevel 1 - Docker - Linux\nDescription:\nAll Docker containers and their data and metadata is stored under /var/lib/docker\ndirectory. By default, /var/lib/docker should be mounted under either the / or /var\npartitions dependent on how the Linux operating system in use is configured.\nRationale:\nDocker depends on /var/lib/docker as the default directory where all Docker related\nfiles, including the images, are stored. This directory could fill up quickly causing both\nDocker and the host to become unusable. For this reason, you should create a separate\npartition (logical volume) for storing Docker files.\nImpact:\nNone.\nAudit:\nAt the Docker host execute one of the below commands:\ngrep \'/var/lib/docker\\s\' /proc/mounts\nThis should return the partition details for the /var/lib/docker mountpoint.\nmountpoint -- "$(docker info -f \'{{ .DockerRootDir }}\')"\nThis should return whether the configured root directory is a mount point.\nRemediation:\nFor new installations, you should create a separate partition for the /var/lib/docker\nmount point. For systems which have already been installed, you should use the Logical\nVolume Manager (LVM) within Linux to create a new partition.\nDefault Value:\nBy default, /var/lib/docker is mounted under the / or /var partitions dependent on\nhow the OS is configured.\nReferences:\n1. https://www.projectatomic.io/docs/docker-storage-recommendation/\n2. https://docs.docker.com/storage/'},
-                '1.1.2': {
-                    'title': 'Ensure only trusted users are allowed to control Docker',
-                    'content': 'daemon (Manual)\nProfile Applicability:\nLevel 1 - Docker - Linux\nDescription:\nThe Docker daemon currently requires access to the Docker socket which is, by default,\nowned by the user root and the group docker.\nRationale:\nDocker allows you to share a directory between the Docker host and a guest container\nwithout limiting the access rights of the container. This means that you can start a\ncontainer and map the / directory on your host to the container. The container would\nthen be able to modify your host file system without any restrictions. This means that\nyou could gain elevated privileges simply by being a member of the docker group and\nsubsequently start a container which maps the root / directory on the host.\nImpact:\nProvided the proceeding instructions are implemented, rights to build and execute\ncontainers as normal user would be restricted.\nAudit:\nExecute the following command on the docker host and ensure that only trusted users\nare members of the docker group.\ngetent group docker\nRemediation:\nYou should remove any untrusted users from the docker group. Additionally, you\nshould not create a mapping of sensitive directories from the host to container volumes.\nDefault Value:\nNot Applicable\nReferences:\n1. https://docs.docker.com/engine/security/#docker-daemon-attack-surface\n2. http://www.projectatomic.io/blog/2015/08/why-we-dont-let-non-root-users-run-\ndocker-in-centos-fedora-or-rhel/'}}}
+"""
+The expected partition of sections based on the test PDFs.
+"""
+expected_extracted_text = {
+    'docker-cis-v0Test.pdf': {
+        '1.1.1': {
+            'title': 'Ensure a separate partition for containers has been created',
+            'content': '(Manual)\nProfile Applicability:\nLevel 1 - Docker - Linux\nDescription:\nAll Docker containers and their data and metadata is stored under /var/lib/docker\ndirectory. By default, /var/lib/docker should be mounted under either the / or /var\npartitions dependent on how the Linux operating system in use is configured.\nRationale:\nDocker depends on /var/lib/docker as the default directory where all Docker related\nfiles, including the images, are stored. This directory could fill up quickly causing both\nDocker and the host to become unusable. For this reason, you should create a separate\npartition (logical volume) for storing Docker files.\nImpact:\nNone.\nAudit:\nAt the Docker host execute one of the below commands:\ngrep \'/var/lib/docker\\s\' /proc/mounts\nThis should return the partition details for the /var/lib/docker mountpoint.\nmountpoint -- "$(docker info -f \'{{ .DockerRootDir }}\')"\nThis should return whether the configured root directory is a mount point.\nRemediation:\nFor new installations, you should create a separate partition for the /var/lib/docker\nmount point. For systems which have already been installed, you should use the Logical\nVolume Manager (LVM) within Linux to create a new partition.\nDefault Value:\nBy default, /var/lib/docker is mounted under the / or /var partitions dependent on\nhow the OS is configured.\nReferences:\n1. https://www.projectatomic.io/docs/docker-storage-recommendation/\n2. https://docs.docker.com/storage/'},
+        '1.1.2': {
+            'title': 'Ensure only trusted users are allowed to control Docker',
+            'content': 'daemon (Manual)\nProfile Applicability:\nLevel 1 - Docker - Linux\nDescription:\nThe Docker daemon currently requires access to the Docker socket which is, by default,\nowned by the user root and the group docker.\nRationale:\nDocker allows you to share a directory between the Docker host and a guest container\nwithout limiting the access rights of the container. This means that you can start a\ncontainer and map the / directory on your host to the container. The container would\nthen be able to modify your host file system without any restrictions. This means that\nyou could gain elevated privileges simply by being a member of the docker group and\nsubsequently start a container which maps the root / directory on the host.\nImpact:\nProvided the proceeding instructions are implemented, rights to build and execute\ncontainers as normal user would be restricted.\nAudit:\nExecute the following command on the docker host and ensure that only trusted users\nare members of the docker group.\ngetent group docker\nRemediation:\nYou should remove any untrusted users from the docker group. Additionally, you should\nnot create a mapping of sensitive directories from the host to container volumes.\nDefault Value:\nNot Applicable\nReferences:\n1. https://docs.docker.com/engine/security/#docker-daemon-attack-surface\n2. http://www.projectatomic.io/blog/2015/08/why-we-dont-let-non-root-users-run-\ndocker-in-centos-fedora-or-rhel/'}},
+    'docker-cis-v1Test.pdf': {
+        '1.1.1': {
+            'title': 'Ensure a separate partition for containers has been created',
+            'content': '(Manual)\nProfile Applicability:\nLevel 1 - Docker - Linux\nDescription:\nAll Docker containers and their data and metadata is stored under /var/lib/docker\ndirectory. By default, /var/lib/docker should be mounted under either the / or /var\npartitions dependent on how the Linux operating system in use is configured.\nRationale:\nDocker depends on /var/lib/docker as the default directory where all Docker related\nfiles, including the images, are stored. This directory could fill up quickly causing both\nDocker and the host to become unusable. For this reason, you should create a separate\npartition (logical volume) for storing Docker files.\nImpact:\nNone.\nAudit:\nAt the Docker host execute one of the below commands:\ngrep \'/var/lib/docker\\s\' /proc/mounts\nThis should return the partition details for the /var/lib/docker mountpoint.\nmountpoint -- "$(docker info -f \'{{ .DockerRootDir }}\')"\nThis should return whether the configured root directory is a mount point.\nRemediation:\nFor new installations, you should create a separate partition for the /var/lib/docker\nmount point. For systems which have already been installed, you should use the Logical\nVolume Manager (LVM) within Linux to create a new partition.\nDefault Value:\nBy default, /var/lib/docker is mounted under the / or /var partitions dependent on\nhow the OS is configured.\nReferences:\n1. https://www.projectatomic.io/docs/docker-storage-recommendation/\n2. https://docs.docker.com/storage/'},
+        '1.1.2': {
+            'title': 'Ensure only trusted users are allowed to control Docker',
+            'content': 'daemon (Manual)\nProfile Applicability:\nLevel 1 - Docker - Linux\nDescription:\nThe Docker daemon currently requires access to the Docker socket which is, by default,\nowned by the user root and the group docker.\nRationale:\nDocker allows you to share a directory between the Docker host and a guest container\nwithout limiting the access rights of the container. This means that you can start a\ncontainer and map the / directory on your host to the container. The container would\nthen be able to modify your host file system without any restrictions. This means that\nyou could gain elevated privileges simply by being a member of the docker group and\nsubsequently start a container which maps the root / directory on the host.\nImpact:\nProvided the proceeding instructions are implemented, rights to build and execute\ncontainers as normal user would be restricted.\nAudit:\nExecute the following command on the docker host and ensure that only trusted users\nare members of the docker group.\ngetent group docker\nRemediation:\nYou should remove any untrusted users from the docker group. Additionally, you\nshould not create a mapping of sensitive directories from the host to container volumes.\nDefault Value:\nNot Applicable\nReferences:\n1. https://docs.docker.com/engine/security/#docker-daemon-attack-surface\n2. http://www.projectatomic.io/blog/2015/08/why-we-dont-let-non-root-users-run-\ndocker-in-centos-fedora-or-rhel/'}}}
 
-    assert(extract_text_from_two_pdfs(test_path1, test_path2) == expected_result)
+"""
+Testset for Task-1: Extractor
+"""
+class ExtractorTestCases(TestCase):
+    def test_extract_text_from_two_pdfs(self):
+        test_path1 = f"extractor/docker-cis-v0Test.pdf"
+        test_path2 = f"extractor/docker-cis-v1Test.pdf"
+        self.assertEqual(extract_text_from_two_pdfs(test_path1, test_path2), expected_extracted_text)
 
-def zero_shot_prompt_test():
-    expected_zero_prompt = f"""
+    def test_zero_shot_prompt(self):
+        expected_zero_prompt = f"""
         You are an expert in extracting and structuring key data elements (KDEs) from security benchmark documents.
         Your task is to analyze the INPUT SECTION and identify the key data elements that are explicitly mentioned or clearly implied by its security requirements.
 
@@ -114,10 +122,10 @@ def zero_shot_prompt_test():
         INPUT SECTION:
         Section1
     """
-    assert(zero_shot_prompt("Section1") == expected_zero_prompt)
+        self.assertEqual(zero_shot_prompt("Section1"), expected_zero_prompt)
 
-def few_shot_prompt_test():
-    expected_few_prompt = f"""
+    def test_few_shot_prompt(self):
+        expected_few_prompt = f"""
         You are an expert in extracting and structuring key data elements (KDEs) from security benchmark documents.
         Your task is to analyze the INPUT SECTION and identify the key data elements that are explicitly mentioned or clearly implied by its security requirements.
 
@@ -278,10 +286,10 @@ def few_shot_prompt_test():
         INPUT SECTION:
         Section1
     """
-    assert(few_shot_prompt("Section1") == expected_few_prompt)
+        self.assertEqual(few_shot_prompt("Section1"), expected_few_prompt)
 
-def chain_of_thought_prompt_test():
-    expected_cot_prompt = f"""
+    def test_chain_of_thought_prompt(self):
+        expected_cot_prompt = f"""
         You are an expert in extracting and structuring key data elements (KDEs) from security benchmark documents.
         Your task is to analyze the INPUT SECTION and identify the key data elements that are explicitly mentioned or clearly implied by its security requirements.
         You must use chain-of-thought reasoning to carefully examine the input, evaluate possible interpretations, and make informed decisions before producing the final output.
@@ -473,38 +481,109 @@ def chain_of_thought_prompt_test():
         INPUT SECTION:
         Section1
     """
-    assert(chain_of_thought_prompt("Section1") == expected_cot_prompt)
+        self.assertEqual(chain_of_thought_prompt("Section1"), expected_cot_prompt)
 
-def extract_kdes_test():
-    yaml_filenames = ["cis-r0Test-kdes.yaml", "cis-r1Test-kdes.yaml"]
-    for yaml_filename in yaml_filenames:
-        yamlfile = Path("test_outputs/" + yaml_filename)
-        yamlfile.unlink(missing_ok=True)
-    resultin_kdes = extract_kdes(extract_text_from_two_pdfs("extractor/docker-cis-v0Test.pdf", "extractor/docker-cis-v1Test.pdf"), pipeline("text-generation", model="google/gemma-3-1b-it", device_map="auto", dtype="auto"), output_folder_name="test_outputs")
-    assert(isinstance(resultin_kdes, dict))
-    for yaml_file in yaml_filenames:
-        assert(Path("test_outputs/" + yaml_file).is_file())
+    def test_extract_kdes(self):
+        yaml_filenames = ["cis-r0Test-kdes.yaml", "cis-r1Test-kdes.yaml"]
 
-def text_dump_test():
-    filenames = ["docker-cis-v0Test_zero_shot_prompt.txt", "docker-cis-v0Test_few_shot_prompt.txt", "docker-cis-v0Test_chain_of_thought_prompt.txt", "docker-cis-v1Test_zero_shot_prompt.txt", "docker-cis-v1Test_few_shot_prompt.txt", "docker-cis-v1Test_chain_of_thought_prompt.txt"]
-    for file_name in filenames:
-        text_file = Path("test_outputs/" + file_name)
-        text_file.unlink(missing_ok=True)
-    text_dump(extract_kdes(extract_text_from_two_pdfs("extractor/docker-cis-v0Test.pdf", "extractor/docker-cis-v1Test.pdf"), pipeline("text-generation", model="google/gemma-3-1b-it", device_map="auto", dtype="auto"), output_folder_name="test_outputs"), output_folder_name="test_outputs")
-    for filename in filenames:
-        assert(Path("test_outputs/" + filename).is_file())
+        for yaml_filename in yaml_filenames:
+            yamlfile = Path("test_outputs/" + yaml_filename)
+            yamlfile.unlink(missing_ok=True)
+
+        resultin_kdes = extract_kdes(expected_extracted_text, pipeline("text-generation", model="google/gemma-3-1b-it", device_map="auto", dtype="auto"), output_folder_name="test_outputs", iteration = "0Test")
+        self.assertIsInstance(resultin_kdes, dict)
+
+        for yaml_file in yaml_filenames:
+            self.assertTrue(Path("test_outputs/" + yaml_file).is_file(), yaml_file + " was not created")
+
+    def test_text_dump(self):
+        filenames = ["docker-cis-v0Test_zero_shot_prompt.txt", "docker-cis-v0Test_few_shot_prompt.txt", "docker-cis-v0Test_chain_of_thought_prompt.txt", "docker-cis-v1Test_zero_shot_prompt.txt", "docker-cis-v1Test_few_shot_prompt.txt", "docker-cis-v1Test_chain_of_thought_prompt.txt"]
+
+        for file_name in filenames:
+            text_file = Path("test_outputs/" + file_name)
+            text_file.unlink(missing_ok=True)
+
+        example_kdes = {
+            'docker-cis-v0Test.pdf': {
+                'zero_shot_prompt': {
+                    'element1': {
+                        'name': 'Docker Root Partition',
+                        'requirements': [
+                            'Ensure a separate partition for containers has been created',
+                            'Create a separate partition (logical volume) for storing Docker files.'
+                        ]
+                    },
+                    'element2' : {
+                        'name': 'Docker Daemon',
+                        'requirements': [
+                            'Only trusted users are allowed to control Docker.',
+                            'The Docker daemon currently requires access to the Docker socket which is, by default, owned by the user root and the group docker.',
+                            'Remove any untrusted users from the docker group.'
+                        ]
+                    }
+                },
+                'few_shot_prompt': {
+                    'element1': {
+                        'name': 'Docker socket file',
+                        'requirements': [
+                            'The Docker socket file must be owned by root.',
+                            'The Docker socket file must have permissions set to 660.',
+                        ]
+                    }
+                },
+                'chain_of_thought_prompt': {
+                    'element1': {
+                        'name': 'Docker socket file',
+                        'requirements': [
+                            'The Docker socket file must be owned by root.',
+                            'The Docker socket file must have permissions set to 660.',
+                        ]
+                    }
+                }
+            },
+            'docker-cis-v1Test.pdf': {
+                'zero_shot_prompt': {
+                    'element1': {
+                        'name': 'Docker Root Partition',
+                        'requirements': [
+                            'Ensure a separate partition for containers has been created',
+                            'Create a separate partition (logical volume) for storing Docker files.'
+                        ]
+                    },
+                    'element2': {
+                        'name': 'Docker Daemon',
+                        'requirements': [
+                            'Only trusted users are allowed to control Docker.',
+                            'The Docker daemon currently requires access to the Docker socket which is, by default, owned by the user root and the group docker.',
+                            'Remove any untrusted users from the docker group.'
+                        ]
+                    }
+                },
+                'few_shot_prompt': {
+                    'element1': {
+                        'name': 'Docker socket file',
+                        'requirements': [
+                            'The Docker socket file must be owned by root.',
+                            'The Docker socket file must have permissions set to 660.'
+                        ]
+                    }
+                },
+                'chain_of_thought_prompt': {
+                    'element1': {
+                        'name': 'Docker socket file',
+                        'requirements': [
+                            'The Docker socket file must be owned by root.',
+                            'The Docker socket file must have permissions set to 660.',
+                        ]
+                    }
+                }
+            }
+        }
+        text_dump(example_kdes, output_folder_name="test_outputs")
+        
+        for filename in filenames:
+            self.assertTrue(Path("test_outputs/" + filename).is_file(), filename + " was not created")
 
 def extractor_test():
-    print("Testing extract_text_from_two_pdfs()")
-    extract_text_test()
-    print("\nTest Passed\nTesting zero_shot_prompt()")
-    zero_shot_prompt_test()
-    print("\nTest Passed\nTesting few_shot_prompt()")
-    few_shot_prompt_test()
-    print("\nTest Passed\nTesting chain_of_thought_prompt()")
-    chain_of_thought_prompt_test()
-    print("\nTest Passed\nTesting extract_kdes()")
-    extract_kdes_test()
-    print("\nTest Passed\nTesting text_dump()")
-    text_dump_test()
-    print("\nAll test passed")
+    suite = TestLoader().loadTestsFromTestCase(ExtractorTestCases)
+    TextTestRunner(verbosity=2).run(suite)

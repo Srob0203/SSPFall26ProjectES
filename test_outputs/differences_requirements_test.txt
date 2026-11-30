@@ -1,0 +1,5 @@
+Only in cis-Testr1-kdes.yaml:
+(NAME, REQU)
+
+('docker daemon', 'remove any untrusted users from the docker group')
+('docker daemon', 'the docker daemon currently requires access to the docker socket which is, by default, owned by the user root and the group docker')
