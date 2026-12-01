@@ -1,7 +1,0 @@
-Only in cis-Testr0-kdes.yaml:
-
-docker socket
-
-Only in cis-Testr1-kdes.yaml:
-
-docker socket file

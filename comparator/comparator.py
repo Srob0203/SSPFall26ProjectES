@@ -136,6 +136,9 @@ def compare_yaml_files_by_requirements(dictionary_data: dict[str, dict[str, dict
             no_diff.write("NO DIFFERENCES IN REGARDS TO ELEMENT REQUIREMENTS")
         return
 
+    differences_1 = sorted(differences_1)
+    differences_2 = sorted(differences_2)
+
     # Find unique requirements of each
     with open(filename, "w") as file:
         if differences_1:
@@ -152,7 +155,69 @@ def compare_yaml_files_by_requirements(dictionary_data: dict[str, dict[str, dict
             for only2 in differences_2:
                 file.write(f"\n{only2}")
 
-def comparator():
+def comparator() -> None:
+    # Collect the content from YAML files
     content = collect_yaml_files(Path("cis-r0-kdes.yaml"), Path("cis-r1-kdes.yaml"))
+    # Output differences in names
     compare_yaml_files_by_names(content)
+    # Output differences in requirements
     compare_yaml_files_by_requirements(content)
+
+text_file = Path("test_outputs/differences_names_test.txt")
+text_file.unlink(missing_ok=True)
+expected_name_difference = """Only in cis-Testr0-kdes.yaml:
+
+docker socket
+
+Only in cis-Testr1-kdes.yaml:
+
+docker socket file"""
+data_dict = {
+    'cis-Testr0-kdes.yaml': {
+        'element1': {
+            'name': 'Docker Root Partition', 
+            'requirements': [
+                'Create a separate partition (logical volume) for storing Docker files.',
+                'Ensure a separate partition for containers has been created'
+            ]
+        },
+        'element2': {
+            'name': 'Docker Daemon',
+            'requirements': [
+                'Only trusted users are allowed to control Docker.'
+            ]
+        },
+        'element3': {
+            'name': 'Docker socket',
+            'requirements': [
+                'The Docker socket file must be owned by root.The Docker socket file must have permissions set to 660.'
+            ]
+        }
+    },
+    'cis-Testr1-kdes.yaml': {
+        'element1': {
+            'name': 'Docker Root Partition',
+            'requirements': [
+                'Create a separate partition (logical volume) for storing Docker files.',
+                'Ensure a separate partition for containers has been created'
+            ]
+        }, 
+        'element2': {
+            'name': 'Docker Daemon',
+            'requirements': [
+                'Only trusted users are allowed to control Docker.',
+                'Remove any untrusted users from the docker group.',
+                'The Docker daemon currently requires access to the Docker socket which is, by default, owned by the user root and the group docker.'
+            ]
+        }, 
+        'element3': {
+            'name': 'Docker socket file',
+            'requirements': [
+                'The Docker socket file must be owned by root.The Docker socket file must have permissions set to 660.'
+            ]
+        }
+    }
+}
+compare_yaml_files_by_names(data_dict, output_folder="test_outputs", uniquef="differences_names_test.txt")
+with open("test_outputs/differences_names_test.txt", "r") as name_file:
+    actual_name_difference = name_file.read()

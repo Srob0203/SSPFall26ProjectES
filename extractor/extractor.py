@@ -841,8 +841,12 @@ def text_dump(dictionary : dict[str, dict[str, dict[str, dict[str, str | list[st
             with open(text_directory / f"{each_document.removesuffix('.pdf')}_{prompt_name}.txt", 'w', encoding='utf-8') as text_file:
                 text_file.write(text)
 
-def extractor(path1, path2):
+def extractor(path1: str, path2: str, tokens: int, batch: int) -> None:
+    # Extract sections from documents
     sections_from_passed_documents = extract_text_from_two_pdfs(path1, path2)
+    #Create Gemma pipeline
     pipe = pipeline("text-generation", model="google/gemma-3-1b-it", device_map="auto", dtype="auto", token=getenv("HF_TOKEN"))
-    KDEs_found_in_documents = extract_kdes(sections_from_passed_documents, pipe)
+    # Find the KDEs created by Gemma and output YAML files
+    KDEs_found_in_documents = extract_kdes(sections_from_passed_documents, pipe, max_new_tokens=tokens, batch_size=batch)
+    # Output results into TXT files
     text_dump(KDEs_found_in_documents)

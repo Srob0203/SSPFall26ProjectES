@@ -3,42 +3,66 @@ from pandas import DataFrame
 from zipfile import ZipFile
 from json import loads
 from re import sub, search, IGNORECASE
+from pathlib import Path
 
-#create function that takes two txt files as input
+"""
+Task-3: Executor
+"""
+
+"""
+Create a function that automatically takes the two TEXT files as input from Task-2
+Input:  String -> Path of a TXT file that is being read
+        String -> Path of a TXT file that is being read
+Output: Tuple -> Both input files are split by lines and added to a list
+
+Takes in 2 TXT files and returns their contents
+"""
 def collect_txt_files(file1_path: str, file2_path: str) -> tuple[list[str], list[str]]:
     with open(file1_path, 'r') as file1:
-        name_lines = file1.readlines()
+        lines_name = [sub(r"\n", "", line.strip()) for line in file1.readlines() if sub(r"\n", "", line.strip())]
 
     with open(file2_path, 'r') as file2:
-        req_lines = file2.readlines()
+        lines_req = [sub(r"\n", "", line.strip()) for line in file2.readlines() if sub(r"\n", "", line.strip())]
 
-    return name_lines, req_lines
+    return lines_name, lines_req
 
-#use output from compare_txt_files to check if there are any differences
-def check_differences(name_lines, req_lines):
-    output_file = "results.txt"
+"""
+Create a function that automatically determines if the two TEXT files showcase a difference in data elements and their requirements. If there is at least one difference, then the output of the function is going to be the rules available as part of Hadolint that map to these differences. Map only CIS rules that relate to Dockerfiles. If there are no differences, then just report 'NO DIFFERENCES FOUND' in a TEXT file. If there are differences found but none of the rules map to the identified differences, then just report "NO MAPPING FOUND" in a TEXT file. The output is going to be a TEXT file with three possible content:
+NO DIFFERENCES FOUND or
+NO MAPPING FOUND or
+the rules of Hadolint that map to the identified differences.
+Input:  List -> Content from differences_names.txt as a list
+        List -> Content from differences_requirements.txt as a list
+        String -> Folder in which the TXT files will be placed. Defaults to the current directory where main is called.
+        String -> Name of the output file with the name differences. Defaults to results.txt.
+Output: None -> Creates a TXT file named results
 
+Takes in the content from differences_names.txt and differences_requirements.tx and outputs all the rules from Hadolint to execute
+"""
+def check_differences(name_lines: list[str], req_lines: list[str], output_folder_name: str = "", unique_file: str = "results.txt") -> None:
+    if output_folder_name:
+        text_directory = Path(output_folder_name)
+        text_directory.mkdir(parents=True, exist_ok=True)
+        output_file = text_directory / unique_file
+    else:
+        output_file = unique_file
+    
     # Check whether both reports indicate no differences.
     if "".join(name_lines).strip() == "NO DIFFERENCES IN REGARDS TO ELEMENT NAMES" and "".join(req_lines).strip() == "NO DIFFERENCES IN REGARDS TO ELEMENT REQUIREMENTS":
         result = "NO DIFFERENCES FOUND"
 
-        with open(output_file, "w", encoding="utf-8") as file:
-            file.write(result)
-                
-        return output_file
+        with open(output_file, "w", encoding="utf-8") as no_difference_file:
+            no_difference_file.write(result)
 
+        return
+
+    # Combine the report contents, excluding section headings.
     else:
-        # Combine the report contents, excluding section headings.
-        name_entries = []
-        requirement_entries = []
+        entries = []
 
-        for line in name_lines:
-            if line.strip() and not line.strip().lower().startswith("only in "):
-                name_entries.append(sub(r"\n", "", line.strip()))
-
-        for line in req_lines:
+        for line in name_lines + req_lines:
             if line.strip() and not line.strip().lower().startswith("only in ") and line.strip().lower() != "(name, requ)":
-                requirement_entries.append(sub(r"\n", "", line.strip()))
+                entries.append(sub(r"\n", "", line.strip()))
 
     hadolint_rules = {
         "DL3000": {
@@ -784,11 +808,10 @@ def check_differences(name_lines, req_lines):
 
     mapped_rules = set()
 
-    for entry_type in [name_entries, requirement_entries]:
-        for entry in entry_type:
-            for rule_code, rule_data in hadolint_rules.items():
-                if any(search(pattern, entry, flags=IGNORECASE) for pattern in rule_data["patterns"]):
-                    mapped_rules.add(rule_code)
+    for entry in entries:
+        for rule_code, rule_data in hadolint_rules.items():
+            if any(search(pattern, entry, flags=IGNORECASE) for pattern in rule_data["patterns"]):
+                mapped_rules.add(rule_code)
 
     if mapped_rules:
         result = "\n".join(sorted(mapped_rules))
@@ -797,15 +820,21 @@ def check_differences(name_lines, req_lines):
 
     # Write the result to the output file.
     with open(output_file, "w", encoding="utf-8") as file:
-        file.write(result + "\n")
-    return output_file
+        file.write(result)
 
-def execute_hadolint(file_path, file_to_check):
-    zip_path = "dockerfiles.zip"
+"""
+Create a function that executes the Hadolint tool from the command line on dockerfiles.zip based on the content of the TEXT file. If the TEXT file only contains NO DIFFERENCES FOUND or NO MAPPING FOUND then run the Hadolint tool with all rules available. Otherwise, run the tool only on the rules that are in the TEXT file. The output of this function will be a pandas dataframe object with the scan results from the tool.
+Input:  Integer -> number of files that will be executed in dockerfiles.zip. Defaults to 100
+        String -> Name of the ZIP file to execute Hadolint tool. Defaults to "dockerfiles.zip"
+Output: DataFrame -> Table showing the file, the default severity, the rule ID, and the count
+
+Takes in the Hadolint rules found in results.txt and executes it for the specified number of Dockerfiles in dockerfiles.zip, outputting a table with the results
+"""
+def execute_hadolint(number_of_files: int = 100, zip_path: str = "dockerfiles.zip") -> DataFrame:
     findings = []
 
     # Read the mapping/results text file
-    with open(file_path, "r", encoding="utf-8") as f:
+    with open("results.txt", "r", encoding="utf-8") as f:
         file_content = f.read().strip()
 
     # Determine whether to use all Hadolint rules or specific rules
@@ -814,12 +843,12 @@ def execute_hadolint(file_path, file_to_check):
     if run_all_rules:
         rules = set()
 
+    # Extract rule IDs from the text file
     else:
-        # Extract rule IDs from the text file
         rules = {
-            line.strip()
-            for line in file_content.splitlines()
-            if line.strip().startswith("DL")
+            rule_line.strip()
+            for rule_line in file_content.splitlines()
+            if rule_line.strip().startswith("DL")
         }
 
     # Open ZIP archive and keep it open while scanning
@@ -832,9 +861,11 @@ def execute_hadolint(file_path, file_to_check):
         print("Rules being checked:", "All" if run_all_rules else rules)
 
         # Scan Dockerfiles
-        for filename in dockerfiles[:file_to_check]:
+        if number_of_files < 0:
+            number_of_files = len(dockerfiles)
+        for filename in dockerfiles[:number_of_files]:
             content = archive.read(filename).decode("utf-8", errors="replace")
-            result = run(
+            command = run(
                 [
                     "docker", "run", "--rm", "-i", "--entrypoint", "hadolint",
                     "hadolint/hadolint",
@@ -848,14 +879,14 @@ def execute_hadolint(file_path, file_to_check):
                 timeout=60
             )
 
-            if result.returncode != 0:
-                print(f"Error scanning {filename}: {result.stderr}")
+            if command.returncode != 0:
+                print(f"Error scanning {filename}: {command.stderr}")
                 continue
 
-            outputs = loads(result.stdout or "[]")
+            outputs = loads(command.stdout or "[]")
 
+            # Keep all findings or only selected rule IDs
             for output in outputs:
-                # Keep all findings or only selected rule IDs
                 if run_all_rules or output["code"] in rules:
                     findings.append({
                         "FilePath": filename,
@@ -864,16 +895,30 @@ def execute_hadolint(file_path, file_to_check):
                         "COUNT": 1
                     })
 
-    results_df = DataFrame(findings, columns=["FilePath", "DefaultSeverity", "RULEID", "COUNT"])
-    return results_df
+    return DataFrame(findings, columns=["FilePath", "DefaultSeverity", "RULEID", "COUNT"])
 
-def create_csv(results_df):
-    output_file = "results.csv"
-    results_df.to_csv(output_file, index=False)
-    return output_file
+"""
+Create a function that generates a comma separated value (CSV) file with the following headers: FilePath, DefaultSeverity, RULEID, COUNT. The output of the function will be a CSV file with these four headers. The data for these fields will come from the function you created above.
+Input:  DataFrame -> Table with the results from execute_hadolint
+Output: None -> Creates a CSV file with the results under results.csv
 
-def executor():
+Takes in the executed output from hadolint based on the rules and outputs a table in a CSV table.
+"""
+def create_csv(datframe_result: DataFrame, output_folder: str = "", uniquef: str = "results.csv") -> None:
+    if output_folder:
+        dir_name = Path(output_folder)
+        dir_name.mkdir(parents=True, exist_ok=True)
+        text_filename = dir_name / uniquef
+    else:
+        text_filename = uniquef
+    datframe_result.to_csv(text_filename, index=False)
+
+def executor(zip_number: int):
+    # Find all the differences based on names and requirements
     name_lines, req_lines = collect_txt_files("differences_names.txt", "differences_requirements.txt")
+    # Find the Docker rules based on the differences
     check_differences(name_lines, req_lines)
-    results_df = execute_hadolint("results.txt", 100)
+    # Execute the rules and save the results
+    results_df = execute_hadolint(number_of_files=zip_number)
+    # Output the results into a CSV file
     create_csv(results_df)
