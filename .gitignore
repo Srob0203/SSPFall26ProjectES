@@ -7,5 +7,6 @@ cis-r0-kdes.yaml
 cis-r1-kdes.yaml
 differences_names.txt
 differences_requirements.txt
+dockerfiles.zip
 results.csv
 results.txt
