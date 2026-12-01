@@ -826,15 +826,16 @@ def check_differences(name_lines: list[str], req_lines: list[str], output_folder
 Create a function that executes the Hadolint tool from the command line on dockerfiles.zip based on the content of the TEXT file. If the TEXT file only contains NO DIFFERENCES FOUND or NO MAPPING FOUND then run the Hadolint tool with all rules available. Otherwise, run the tool only on the rules that are in the TEXT file. The output of this function will be a pandas dataframe object with the scan results from the tool.
 Input:  Integer -> number of files that will be executed in dockerfiles.zip. Defaults to 100
         String -> Name of the ZIP file to execute Hadolint tool. Defaults to "dockerfiles.zip"
+        String -> Name of the TXT file to read the mapping from. Defaults to "results.txt"
 Output: DataFrame -> Table showing the file, the default severity, the rule ID, and the count
 
 Takes in the Hadolint rules found in results.txt and executes it for the specified number of Dockerfiles in dockerfiles.zip, outputting a table with the results
 """
-def execute_hadolint(number_of_files: int = 100, zip_path: str = "dockerfiles.zip") -> DataFrame:
+def execute_hadolint(number_of_files: int = 100, zip_path: str = "dockerfiles.zip", result_read: str = "results.txt") -> DataFrame:
     findings = []
 
     # Read the mapping/results text file
-    with open("results.txt", "r", encoding="utf-8") as f:
+    with open(result_read, "r", encoding="utf-8") as f:
         file_content = f.read().strip()
 
     # Determine whether to use all Hadolint rules or specific rules
