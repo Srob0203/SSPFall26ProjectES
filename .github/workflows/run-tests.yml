@@ -9,38 +9,7 @@ on:
   fork:
 
 jobs:
-  basic-tests:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v6
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Install dependencies
-        run: pip install -r requirements.txt
-
-      - name: Run Comparator tests
-        run: python main.py --test Comparator
-
-      - name: Run Executor tests
-        run: python main.py --test Executor
-
-      - name: Upload output files
-        uses: actions/upload-artifact@v4
-        if: always()
-        with:
-            name: project-results
-            path: | 
-                output/
-                test_outputs/
-            if-no-files-found: warn
-
-  llm-test:
+  all-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 60
 
@@ -59,7 +28,17 @@ jobs:
           pip install torch --index-url https://download.pytorch.org/whl/cpu
           pip install -r requirements.txt
 
-      - name: Run Extractor tests
+      - name: Run tests
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
-        run: python main.py --test Extractor
+        run: python main.py --test All
+
+      - name: Upload output files
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+            name: project-results
+            path: | 
+                output/
+                test_outputs/
+            if-no-files-found: warn
