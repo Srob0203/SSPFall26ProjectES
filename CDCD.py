@@ -11,6 +11,7 @@ def main():
     parser = ArgumentParser(description='Please add two appropriate PDF file paths')
     parser.add_argument('path1', nargs='?', help='Path to the first PDF file. Only accepts CIS Docker Benchmark format')
     parser.add_argument('path2', nargs='?', help='Path to the second PDF file. Only accepts CIS Docker Benchmark format')
+    parser.add_argument('path3', nargs='?', help='Path to the zip file. Only accepts a zip file of a dokcerfiles folder with Docker Source Files inside')
     parser.add_argument("-t", "--test", type=str, choices=["Extractor", "Comparator", "Executor", "All"], help=f"Choose what functions to test")
     parser.add_argument("-s", "--skip", action="store_true", help="Skip extractor with Gemma. Requires cis-r0-kdes.yaml and cis-r1-kdes.yaml")
     parser.add_argument("-m", "--maxTokens", type=int, default=1024, help="Set the max number of tokens for Gemma. Default is 1024")
@@ -53,7 +54,13 @@ def main():
             extractor(path1, path2, args.maxTokens, args.batch)
 
         comparator()
-        executor(args.zipSize, args.output.split(".")[0])
+
+        if args.path3 is None:
+            parser.error("Pass a zip file of dockerfiles to analyze")
+
+        path3 = args.path3
+
+        executor(path3, args.zipSize, args.output.split(".")[0])
 
         print(f"Program executed successfully. Results have been generated at {args.output.split(".")[0]}.csv")
 

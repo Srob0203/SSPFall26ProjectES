@@ -677,7 +677,13 @@ Output: Dicitionary -> Mapping of each document to a dictionary mapping to a pro
 Takes in sections of a PDF document and creates a prompt for each one. Takes the output of the Gemma calls and combines them into one dictionary for each prompt and one for the whole document.
 Returns a nested dictionary for each prompt and creates a YAML file for each document.
 """
-def extract_kdes(extracted_documents: dict[str, dict[str, dict[str, str]]], pipe: TextGenerationPipeline, max_new_tokens: int = 1024, batch_size: int = 4, output_folder_name: str = "", iteration: str = "0") -> dict[str, dict[str, dict[str, dict[str, str | list[str]]]]]:
+def extract_kdes(extracted_documents: dict[str, dict[str, dict[str, str]]], pipe: TextGenerationPipeline, max_new_tokens: int, batch_size: int, output_folder_name: str = "", iteration: str = "0") -> dict[str, dict[str, dict[str, dict[str, str | list[str]]]]]:
+    if max_new_tokens is None:
+        max_new_tokens = 1024
+
+    if batch_size is None:
+        batch_size = 4
+    
     results = {}
     prompts = [zero_shot_prompt, few_shot_prompt, chain_of_thought_prompt]
     
@@ -847,6 +853,6 @@ def extractor(path1: str, path2: str, tokens: int, batch: int) -> None:
     #Create Gemma pipeline
     pipe = pipeline("text-generation", model="google/gemma-3-1b-it", device_map="auto", dtype="auto", token=getenv("HF_TOKEN"))
     # Find the KDEs created by Gemma and output YAML files
-    KDEs_found_in_documents = extract_kdes(sections_from_passed_documents, pipe, max_new_tokens=tokens, batch_size=batch)
+    KDEs_found_in_documents = extract_kdes(sections_from_passed_documents, pipe, tokens, batch)
     # Output results into TXT files
     text_dump(KDEs_found_in_documents)
