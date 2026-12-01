@@ -48,11 +48,13 @@ docker socket file"""
 ('docker daemon', 'remove any untrusted users from the docker group')
 ('docker daemon', 'the docker daemon currently requires access to the docker socket which is, by default, owned by the user root and the group docker')
 """
+        test_outputs = Path("test_outputs")
+        test_outputs.mkdir(parents=True, exist_ok=True)
         
-        with open("test_outputs/differences_test_names.txt", "w") as f:
-            f.write(content1)
+        with open(test_outputs / "differences_test_names.txt", "w") as file:
+            file.write(content1)
 
-        with open("test_outputs/differences_test_requirements.txt", "w") as f:
+        with open(test_outputs / "differences_test_requirements.txt", "w") as f:
             f.write(content2)
 
         result = collect_txt_files("test_outputs/differences_test_names.txt", "test_outputs/differences_test_requirements.txt")
@@ -70,7 +72,13 @@ DL3066"""
         self.assertEqual(actual_results, expected_rules)
 
     def test_execute_hadolint(self):
-        result = execute_hadolint(zip_path = "executor/dockerfiles_test.zip")
+        test_output_f = Path("test_outputs")
+        test_output_f.mkdir(parents=True, exist_ok=True)
+        
+        with open(test_output_f / "results_df_test.txt", "w") as file:
+            file.write("DL3009\nDL3020\nDL3059")
+
+        result = execute_hadolint(zip_path = "executor/dockerfiles_test.zip", result_read = "test_outputs/results_df_test.txt")
         assert_frame_equal(data, result)
         
     def test_create_csv(self):

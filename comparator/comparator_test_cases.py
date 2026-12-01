@@ -105,13 +105,15 @@ class ComparatorTestCases(TestCase):
                 ]
             }
         }
+        test_outputs_maker = Path("test_outputs")
+        test_outputs_maker.mkdir(parents=True, exist_ok=True)
 
-        with open("test_outputs/cis-Testr0-kdes.yaml", "w", encoding="utf-8") as yaml_file1:
+        with open(test_outputs_maker / "cis-Testr0-kdes.yaml", "w", encoding="utf-8") as yaml_file1:
             for element in data1:
                 data1[element]['requirements'] = sorted(data1[element]['requirements'])
             safe_dump(data1, yaml_file1, sort_keys=True, allow_unicode=True, indent=4)
 
-        with open("test_outputs/cis-Testr1-kdes.yaml", "w", encoding="utf-8") as yaml_file2:
+        with open(test_outputs_maker / "cis-Testr1-kdes.yaml", "w", encoding="utf-8") as yaml_file2:
             for element in data1:
                 data1[element]['requirements'] = sorted(data1[element]['requirements'])
             safe_dump(data2, yaml_file2, sort_keys=True, allow_unicode=True, indent=4)
