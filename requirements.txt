@@ -1,7 +1,7 @@
-transformers
-datasets
-pandas
-pypdf
-PyYAML
-torch
-accelerate
+transformers==5.20.2
+datasets==5.1.0
+pandas==3.1.0
+pypdf==7.0.1
+PyYAML==6.0.3
+torch==2.15.0
+accelerate==1.15.0
