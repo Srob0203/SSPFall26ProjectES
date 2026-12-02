@@ -11,13 +11,13 @@ Task-3: Executor
 
 """
 Create a function that automatically takes the two TEXT files as input from Task-2
-Input:  String -> Path of a TXT file that is being read
-        String -> Path of a TXT file that is being read
+Input:  Path -> Path of a TXT file that is being read
+        Path -> Path of a TXT file that is being read
 Output: Tuple -> Both input files are split by lines and added to a list
 
 Takes in 2 TXT files and returns their contents
 """
-def collect_txt_files(file1_path: str, file2_path: str) -> tuple[list[str], list[str]]:
+def collect_txt_files(file1_path: Path, file2_path: Path) -> tuple[list[str], list[str]]:
     with open(file1_path, 'r') as file1:
         lines_name = [sub(r"\n", "", line.strip()) for line in file1.readlines() if sub(r"\n", "", line.strip())]
 
@@ -918,10 +918,11 @@ def create_csv(datframe_result: DataFrame, uniquef: str, output_folder: str = ""
 
 def executor(zip_file_path: str, zip_number: int, output_file_csv_name: str):
     # Find all the differences based on names and requirements
-    name_lines, req_lines = collect_txt_files("differences_names.txt", "differences_requirements.txt")
+    runner_dir = Path.cwd()
+    name_lines, req_lines = collect_txt_files(runner_dir / "differences_names.txt", runner_dir / "differences_requirements.txt")
     # Find the Docker rules based on the differences
-    check_differences(name_lines, req_lines)
+    check_differences(name_lines, req_lines, output_folder_name=str(runner_dir))
     # Execute the rules and save the results
-    results_df = execute_hadolint(zip_number, zip_file_path)
+    results_df = execute_hadolint(zip_number, str(Path(zip_file_path).resolve()), result_read=str(runner_dir / "results.txt"))
     # Output the results into a CSV file
-    create_csv(results_df, output_file_csv_name)
+    create_csv(results_df, output_folder=str(run_directory))
