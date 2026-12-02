@@ -484,7 +484,7 @@ class ExtractorTestCases(TestCase):
             yamlfile = Path("test_outputs/" + yaml_filename)
             yamlfile.unlink(missing_ok=True)
 
-        resultin_kdes = extract_kdes(expected_extracted_text, pipeline("text-generation", model="google/gemma-3-1b-it", device_map="auto", dtype="auto"), 1024, 4, output_folder_name="test_outputs", iteration = "0Test")
+        resultin_kdes = extract_kdes(expected_extracted_text, pipeline("text-generation", model="google/gemma-3-1b-it", device_map="auto", dtype="auto"), 1024, 4, output_folder_name="test_outputs")
         self.assertIsInstance(resultin_kdes, dict)
 
         for yaml_file in yaml_filenames:

@@ -1,6 +1,6 @@
 from pathlib import Path
 from pypdf import PdfReader
-from re import compile, IGNORECASE, sub, fullmatch
+from re import compile, IGNORECASE, sub, fullmatch, split
 from json import loads, JSONDecodeError
 from transformers import TextGenerationPipeline, pipeline
 from transformers.pipelines.pt_utils import KeyDataset
@@ -671,13 +671,12 @@ Input:  Dictionary -> Mapping of a document to a mapping of sections and its tit
         Integer -> Maximum number of tokens that gemma can generate as output. Defaults to 1024.
         Integer -> Number of batches that Gemma can do at a time. Defaults to 4.
         String -> Folder in which the YAML files will be placed. Defaults to the current directory where main is called.
-        String -> Places the r type number for the first output file. Defaults to 0.
 Output: Dicitionary -> Mapping of each document to a dictionary mapping to a prompt name and a dictionary mapping an element to a a name or requirements.
 
 Takes in sections of a PDF document and creates a prompt for each one. Takes the output of the Gemma calls and combines them into one dictionary for each prompt and one for the whole document.
 Returns a nested dictionary for each prompt and creates a YAML file for each document.
 """
-def extract_kdes(extracted_documents: dict[str, dict[str, dict[str, str]]], pipe: TextGenerationPipeline, max_new_tokens: int, batch_size: int, output_folder_name: str = "", iteration: str = "0") -> dict[str, dict[str, dict[str, dict[str, str | list[str]]]]]:
+def extract_kdes(extracted_documents: dict[str, dict[str, dict[str, str]]], pipe: TextGenerationPipeline, max_new_tokens: int, batch_size: int, output_folder_name: str = "") -> dict[str, dict[str, dict[str, dict[str, str | list[str]]]]]:
     results = {}
     prompts = [zero_shot_prompt, few_shot_prompt, chain_of_thought_prompt]
     
@@ -781,18 +780,22 @@ def extract_kdes(extracted_documents: dict[str, dict[str, dict[str, str]]], pipe
             results[document_name][prompt_function.__name__] = prompt_kdes
 
         # Creates new YAML files for the generated output.
+        document_split = split(r"[.-]", document_name)
+        document_split.pop(0)
+        document_split.pop(-1)
+        document_split[-1] = document_split[-1].replace("v", "r")
+        document_split.append("kdes")
+
         if output_folder_name:
             yaml_directory = Path(output_folder_name)
             yaml_directory.mkdir(parents=True, exist_ok=True)
-            filename = yaml_directory / f"cis-r{iteration}-kdes.yaml"
+            filename = yaml_directory / ("-".join(document_split) + ".yaml")
 
         else:
-            filename = f"cis-r{iteration}-kdes.yaml"
+            filename = "-".join(document_split) + ".yaml"
 
         with open(filename, "w", encoding="utf-8") as yaml_file:
             safe_dump(document_kdes, yaml_file, sort_keys=False, allow_unicode=True, indent=4)
-
-        iteration = iteration.replace("0", "1")
 
     return results
 

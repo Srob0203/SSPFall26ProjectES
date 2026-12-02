@@ -1,4 +1,4 @@
-Only in cis-r0-kdes.yaml:
+Only in cis-r1-kdes.yaml:
 (NAME, REQU)
 
 ('/etc/default/docker', 'the /etc/default/docker file must be writable only by root')
@@ -86,7 +86,7 @@ Only in cis-r0-kdes.yaml:
 ('userland proxy', 'the contents of /etc/docker/daemon.json should also be reviewed for this setting')
 ('userland proxy', 'where hairpin nat is available, the userland proxy should be disabled on startup to reduce the attack surface of the installation')
 
-Only in cis-r1-kdes.yaml:
+Only in cis-r2-kdes.yaml:
 (NAME, REQU)
 
 ('/etc/default/docker', 'the /etc/default/docker file must have permissions set to 644 or more restrictively')

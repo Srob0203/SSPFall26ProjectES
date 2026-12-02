@@ -1,4 +1,4 @@
-Only in cis-r0-kdes.yaml:
+Only in cis-r1-kdes.yaml:
 
 container runtime configuration
 sensitive host system directories
@@ -14,7 +14,7 @@ storage driver
 administrator accounts
 cgroup_parent
 
-Only in cis-r1-kdes.yaml:
+Only in cis-r2-kdes.yaml:
 
 access control management
 docker engine

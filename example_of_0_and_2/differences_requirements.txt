@@ -143,7 +143,7 @@ Only in cis-r0-kdes.yaml:
 ('userland proxy', 'where hairpin nat is available, the userland proxy should be disabled on startup to reduce the attack surface of the installation')
 ('v8', 'use standard hardening configuration templates for application infrastructure')
 
-Only in cis-r1-kdes.yaml:
+Only in cis-r2-kdes.yaml:
 (NAME, REQU)
 
 ('/etc/default/docker', 'the /etc/default/docker file must have permissions set to 644 or more restrictively')
