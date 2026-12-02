@@ -20,3 +20,13 @@ path3 should point to the dockefiles.zip to execute Hadolint over
 -o Can explicitly choose the output file name where the CSV of the results go.
 # REQUIRED
 You will need to install the Docker Desktop application, Hadolint, and the packages found in requirements.txt. You will also need to have the Docker engine running and have a HuggingFace account to accept the agreements to have access to Gemma.
+# Executable
+You can also use the executable by downloading the executable: https://drive.google.com/file/d/17sTg0kKCKMs91gCE4er-dbr8Zr53Xojl/view?usp=sharing
+Install `gdown`:
+   ```bash
+   pip install gdown
+   ```
+Download the file into the project directory:
+   ```bash
+   gdown 17sTg0kKCKMs91gCE4er-dbr8Zr53Xojl
+   ```
