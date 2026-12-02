@@ -788,13 +788,13 @@ def extract_kdes(extracted_documents: dict[str, dict[str, dict[str, str]]], pipe
         document_split.append("kdes")
 
         if output_folder_name:
-            yaml_directory = Path(output_folder_name)
+            pwd_yaml_directory = Path(output_folder_name)
 
         else:
             pwd_yaml_directory = Path.cwd()
 
-        yaml_directory.mkdir(parents=True, exist_ok=True)
-        filename = yaml_directory / ("-".join(document_split) + ".yaml")
+        pwd_yaml_directory.mkdir(parents=True, exist_ok=True)
+        filename = pwd_yaml_directory / ("-".join(document_split) + ".yaml")
 
         with open(filename, "w", encoding="utf-8") as yaml_file:
             safe_dump(document_kdes, yaml_file, sort_keys=False, allow_unicode=True, indent=4)

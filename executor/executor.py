@@ -925,4 +925,4 @@ def executor(zip_file_path: str, zip_number: int, output_file_csv_name: str):
     # Execute the rules and save the results
     results_df = execute_hadolint(zip_number, str(Path(zip_file_path).resolve()), result_read=str(runner_dir / "results.txt"))
     # Output the results into a CSV file
-    create_csv(results_df, output_folder=str(run_directory))
+    create_csv(results_df, output_file_csv_name, output_folder=str(runner_dir))
