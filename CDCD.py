@@ -1,5 +1,6 @@
 from argparse import ArgumentParser
 from pathlib import Path
+from sys import exit
 from extractor.extractor import extractor
 from extractor.extractor_test_cases import extractor_test
 from comparator.comparator import comparator

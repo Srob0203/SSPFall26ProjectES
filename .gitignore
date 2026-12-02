@@ -1,6 +1,7 @@
 comparator/__pycache__
 executor/__pycache__
 extractor/__pycache__
+__pycache__
 ./outputs
 ./cis-r0-kdes.yaml
 ./cis-r1-kdes.yaml

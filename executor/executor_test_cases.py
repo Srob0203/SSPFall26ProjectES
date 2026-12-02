@@ -78,7 +78,7 @@ DL3066"""
         with open(test_output_f / "results_df_test.txt", "w") as file:
             file.write("DL3009\nDL3020\nDL3059")
 
-        result = execute_hadolint(None, "executor/dockerfiles_test.zip", result_read = "test_outputs/results_df_test.txt")
+        result = execute_hadolint(-1, "executor/dockerfiles_test.zip", result_read = "test_outputs/results_df_test.txt")
         assert_frame_equal(data, result)
         
     def test_create_csv(self):
