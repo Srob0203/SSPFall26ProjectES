@@ -1,0 +1,58 @@
+Only in cis-r0-kdes.yaml:
+
+audit rule for docker files and directories
+docker container partition
+hardening
+logging configuration
+file ownership and permissions
+setpcap
+version control ig 1
+mknod
+audit configuration
+administrator accounts
+container runtime configuration
+docker inspect --format '{{ .id 
+setgid
+16.7
+sensitive host system directories
+fsetid
+dac_override
+storage driver
+cgroup_parent
+dockerauth
+application whitelisting
+kill
+audit_write
+docker run -ti -d --ulimit nofile=1024:1024 centos sleep 1000
+subuid and subgid
+setfcap
+sys_chroot
+aufs storage driver
+privileged option
+administrator
+content trust
+net_bind_service
+chown
+fowner
+
+Only in cis-r2-kdes.yaml:
+
+iptables ruleset
+dockerauthplugin
+devicemapper
+ensure only verified packages are installed (manual
+docker directory permissions
+docker root partition
+devicemapper storage driver
+user namespace support (manual
+access control management
+logging driver property set as appropriate
+auditing
+iptables parameter
+docker daemon.json
+docker daemon start-up options
+audit: execute the command stat -c %u:%g /usr/lib/systemd/system/docker.service | grep -v root:root to verify that the file is owned and group owned by root
+host_device
+remediation: execute chown root:root /usr/lib/systemd/system/docker.service to set the ownership and group ownership of the file to root
+network segments
+docker inspect --format '{{ .id }}: ulimits={{ .hostconfig.ulimits 

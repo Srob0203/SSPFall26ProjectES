@@ -24,12 +24,12 @@ def collect_yaml_files(file1_path: Path, file2_path: Path) -> dict[str, dict[str
     for element in data_from_file1:
         data_from_file1[element]['requirements'] = sorted(data_from_file1[element]['requirements'])
 
-    for element in data_from_file1:
+    for element in data_from_file2:
         data_from_file2[element]['requirements'] = sorted(data_from_file2[element]['requirements'])
 
     return {
-        str(file1_path).split("/")[-1]: data_from_file1,
-        str(file2_path).split("/")[-1]: data_from_file2
+        Path(file1_path).name: data_from_file1,
+        Path(file2_path).name: data_from_file2
     }
 
 """
@@ -155,9 +155,10 @@ def compare_yaml_files_by_requirements(dictionary_data: dict[str, dict[str, dict
             for only2 in differences_2:
                 file.write(f"\n{only2}")
 
-def comparator() -> None:
+def comparator(yaml_file1: str, yaml_file2: str) -> None:
     # Collect the content from YAML files
-    content = collect_yaml_files(Path("cis-r0-kdes.yaml"), Path("cis-r1-kdes.yaml"))
+    run_directory = Path.cwd()
+    content = collect_yaml_files(run_directory / yaml_file1, run_directory / yaml_file2)
     # Output differences in names
     compare_yaml_files_by_names(content)
     # Output differences in requirements

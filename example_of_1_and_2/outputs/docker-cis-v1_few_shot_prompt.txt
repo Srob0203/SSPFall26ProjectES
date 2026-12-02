@@ -1,0 +1,723 @@
+*LLM Name*
+google/gemma-3-1b-it
+
+*Prompt Used*
+
+        You are an expert in extracting and structuring key data elements (KDEs) from security benchmark documents.
+        Your task is to analyze the INPUT SECTION and identify the key data elements that are explicitly mentioned or clearly implied by its security requirements.
+
+        1. Identifying key data elements
+            A key data element is a specific resource, configuration item, security attribute, or system component that is directly relevant to one or more security requirements.
+            Examples include:
+            * Docker daemon configuration
+            * Docker socket file
+            * Container capabilities
+            * Container network configuration
+            * Container root filesystem
+            * File ownership and permissions
+            * Logging configuration
+            Identify the actual data element being controlled, configured, protected, or monitored.
+            Do not automatically treat a recommendation heading, general security concept, command, or procedure as a key data element.
+            Do not create multiple KDEs for the same underlying data element unless the requirements address meaningfully different data elements or attributes.
+
+        2. Extracting security requirements
+            For each identified data element:
+            * Assign a unique dictionary key, such as "element1".
+            * Provide a concise and specific name for the data element.
+            * Extract all security requirements associated with that data element.
+            * Preserve the original meaning and intent of each requirement.
+            * Retain important details, including configuration values, file paths, permissions, ownership, settings, and restrictions when specified.
+            * Do not introduce requirements, values, or technical details that are not supported by the input.
+            * If a requirement applies to multiple data elements, associate it with each relevant data element.
+
+        3. Distinguishing requirements from procedures
+            Distinguish between the security objective and the instructions used to assess or implement it.
+            * Security requirements describe the expected secure state, configuration, or behavior of a data element.
+            * Audit procedures describe how to verify whether a requirement is satisfied.
+            * Remediation procedures describe how to correct a non-compliant configuration.
+            * Explanatory information provides context, rationale, impact, or background.
+            Extract security requirements, not merely audit commands, verification steps, remediation commands, or explanatory text.
+            Do not convert an audit or remediation procedure into a security requirement unless the intended security state is explicitly supported by the input.
+
+        4. Consolidating requirements and KDEs
+            * Consolidate duplicate or substantively equivalent requirements associated with the same data element.
+            * Preserve requirements that express different security constraints, even if they concern the same data element.
+            * Do not merge requirements merely because they share similar wording or terminology.
+            * Do not merge distinct data elements simply because they are related.
+            * Avoid repeating the same requirement under multiple dictionary keys unless it genuinely applies to multiple data elements.
+            For example, file ownership and file permissions are distinct security attributes. Do not combine them into one requirement unless the source explicitly treats them as a single requirement.
+
+        5. Handling ambiguous or irrelevant content
+            * Include only data elements that are relevant to the security requirements in the input.
+            * Do not include general recommendations that are unrelated to the section's security objective.
+            * Do not infer additional security controls from general security best practices.
+            * If the input contains no clearly identifiable data elements with associated security requirements, return an empty JSON object.
+            * Do not invent missing information to make the output appear complete.
+
+        6. Output format
+            Return ONLY a valid JSON object using the following exact structure:
+            {
+                "element1": {
+                    "name": "Data element name",
+                    "requirements": [
+                        "Requirement 1"
+                        "Requirement 2"
+                        ...
+                    ]
+                },
+                "element2": {
+                    "name": "Another data element name",
+                    "requirements": [
+                        "Requirement 1"
+                        "Requirement 2"
+                        ...
+                    ]
+                },
+                ...
+            }
+            Output requirements:
+            * Use sequential dictionary keys: "element1", "element2", and so on.
+            * Every element must contain exactly two fields: "name" and "requirements".
+            * "name" must be a string.
+            * "requirements" must be a list of strings.
+            * Every data element has a meaningful, descriptive name.
+            * Every requirement is a meaningful security requirement supported by the input section.
+            * No hashes, random identifiers, encoded strings, or unexplained sequences of characters are returned.
+            * Do not return empty data elements.
+            * Do not add metadata, explanations, comments, or additional fields.
+            * Do not use Markdown code fences.
+            * Ensure the output is syntactically valid JSON.
+            * If no relevant data elements are identified, return {}.
+
+        7. Few-shot examples
+            Use the following examples to understand how to identify KDEs, extract their requirements, and format the output.
+
+            EXAMPLE 1
+            Input section:
+            "Ensure that the Docker socket file is owned by root and has permissions set to 660."
+            Expected output:
+            {
+                "element1": {
+                    "name": "Docker socket file",
+                    "requirements": [
+                        "The Docker socket file must be owned by root.",
+                        "The Docker socket file must have permissions set to 660."
+                    ]
+                }
+            }
+
+            EXAMPLE 2
+            Input section:
+            "Ensure that the Docker daemon logging level is set to info. The Docker daemon configuration file must be owned by root. The permissions on the configuration file must be set to 644."
+            Expected output:
+            {
+                "element1": {
+                    "name": "Docker daemon logging level",
+                    "requirements": [
+                        "The Docker daemon logging level must be set to info."
+                    ]
+                },
+                "element2": {
+                    "name": "Docker daemon configuration file",
+                    "requirements": [
+                        "The Docker daemon configuration file must be owned by root.",
+                        "The Docker daemon configuration file must have permissions set to 644."
+                    ]
+                }
+            }
+
+            EXAMPLE 3
+            Input section:
+            "Ensure that inter-container communication is restricted. To verify this setting, run the command: docker network inspect bridge. If inter-container communication is enabled, disable it in the Docker daemon configuration."
+            Expected output:
+            {
+                "element1": {
+                    "name": "Inter-container communication configuration",
+                    "requirements": [
+                        "Inter-container communication must be restricted."
+                    ]
+                }
+            }
+
+            EXAMPLE 4
+            Input section:
+            "Ensure that containers are configured to use a read-only root filesystem. Verify this by inspecting the container configuration. If the root filesystem is writable, recreate the container with the read-only option enabled."
+            Expected output:
+            {
+                "element1": {
+                    "name": "Container root filesystem",
+                    "requirements": [
+                        "Containers must be configured to use a read-only root filesystem."
+                    ]
+                }
+            }
+
+            EXAMPLE 5
+            Input section:
+            "The Docker daemon should be configured securely. Implement appropriate security measures and follow organizational security policies."
+            Expected output:
+            {}
+
+        Follow the extraction and formatting patterns demonstrated above. These examples illustrate the expected approach; do not copy their KDEs or requirements into the actual output unless they are supported by the actual INPUT SECTION.
+        
+        INPUT SECTION:
+        Each individual section of the Recommendation section of the document
+    
+*Prompt Type*
+few shot prompt
+
+*LLM Output*
+element1: {
+	'name': Docker socket file,
+	'requirements': [
+		'The Docker socket file must be owned by root.',
+		'The Docker socket file must have permissions set to 660.',
+		'The docker.socket file must be owned by root and has permissions set to 660.',
+]},
+element2: {
+	'name': Docker daemon,
+	'requirements': [
+		'The Docker daemon must be audited.',
+		'Audit logs must be enabled across enterprise assets.',
+		'Detailed logging must be enabled.',
+		'The Docker daemon must be running as a non-root user.',
+		'The Docker daemon must be configured to use a non-root user.',
+]},
+element3: {
+	'name': Docker daemon logging level,
+	'requirements': [
+		'The Docker daemon logging level must be set to info.',
+]},
+element4: {
+	'name': Docker daemon configuration file,
+	'requirements': [
+		'The Docker daemon configuration file must be owned by root.',
+		'The Docker daemon configuration file must have permissions set to 644.',
+]},
+element5: {
+	'name': Container root filesystem,
+	'requirements': [
+		'Containers must be configured to use a read-only root filesystem.',
+		'The container must be configured to use a read-only root filesystem.',
+]},
+element6: {
+	'name': Inter-container communication configuration,
+	'requirements': [
+		'Inter-container communication must be restricted.',
+		'Docker network inspect bridge. If inter-container communication is enabled, disable it in the Docker daemon configuration.',
+]},
+element7: {
+	'name': Audit logging for Docker files,
+	'requirements': [
+		'You should verify that there is an audit rule present relating to the /etc/sysconfig/docker file.',
+]},
+element8: {
+	'name': Container host,
+	'requirements': [
+		'The container host has been hardened (Manual).',
+		'Ensure that the host specific security guidelines are followed.',
+]},
+element9: {
+	'name': Docker daemon configuration,
+	'requirements': [
+		'The Docker daemon configuration file must be owned by root.',
+		'The Docker daemon configuration file must have permissions set to 644.',
+]},
+element10: {
+	'name': Network Bridge,
+	'requirements': [
+		'The default network bridge must be configured to restrict inter-container communication.',
+		'All containers connected to the default network bridge must drop the NET_RAW capability.',
+]},
+element11: {
+	'name': Logging level,
+	'requirements': [
+		'The Docker daemon logging level must be set to info.',
+		'The Docker daemon configuration file must have the following configuration included',
+		'"log-level": "info"',
+]},
+element12: {
+	'name': Insecure Registries,
+	'requirements': [
+		'Docker considers a private registry either secure or insecure. By default, registries are considered secure.',
+		'You should execute the command below to find out if any insecure registries are in use: docker info --format 'Insecure Registries: {{.RegistryConfig.InsecureRegistryCIDRs}}'.',
+]},
+element13: {
+	'name': Saup Storage Driver,
+	'requirements': [
+		'Do not use aufs as the storage driver for your Docker instance.',
+		'The aufs storage driver is the oldest storage driver used on Linux systems. It is based on a Linux kernel patch-set that is unlikely in future to be merged into the main OS kernel. The aufs driver is also known to cause some serious kernel crashes.',
+		'Saup is not a supported driver in many Linux distributions using latest Linux kernels and has also been deprecated with Docker Engine release 20.10.',
+]},
+element14: {
+	'name': TLS Authentication,
+	'requirements': [
+		'The Docker daemon should be configured securely.',
+		'Implement appropriate security measures and follow organizational security policies.',
+		'Ensure that TLS authentication is configured for the daemon and for any Docker Swarm APIs (if they are in use).',
+		'This type of configuration restricts the connections to your Docker daemon over the network to a limited number of clients who have access to the TLS client credentials.',
+]},
+element15: {
+	'name': User Namespace Support,
+	'requirements': [
+		'Enable user namespace support in Docker daemon',
+		'Utilize container user to host user re-mapping',
+		'Implement user namespace remapping in Docker daemon',
+		'Ensure that the files /etc/subuid and /etc/subgid exist',
+]},
+element16: {
+	'name': Default cgroup usage,
+	'requirements': [
+		'The default cgroup usage should be confirmed.',
+		'The default cgroup usage should be left at its default.',
+]},
+element17: {
+	'name': Base device size,
+	'requirements': [
+		'The base device size should not be changed until needed.',
+		'The base device size should be increased on daemon restart.',
+]},
+element18: {
+	'name': Centralized and remote logging,
+	'requirements': [
+		'Docker supports various logging mechanisms.',
+		'A preferable method for storing logs is one that supports centralized and remote management.',
+		'Centralized and remote logging ensures that all important log records are safe even in the event of a major data availability issue.',
+		'Docker supports various logging methods and you should use the one that best corresponds to your IT security policy.',
+		'Run docker info and ensure that the Logging Driver property set as appropriate.',
+		'Start the docker daemon using that logging driver.',
+		'By default, container logs are maintained as json files',
+]},
+element19: {
+	'name': Containers,
+	'requirements': [
+		'Containers must be restricted from acquiring new privileges via suid or sgid.',
+		'The --no_new_privileges parameter must be present and not set to false.',
+		'Container images should be based on trusted sources.',
+		'Container images should be regularly scanned for vulnerabilities.',
+		'Container images should be hardened according to organizational security policies.',
+]},
+element20: {
+	'name': Live Restore,
+	'requirements': [
+		'Docker daemon should be configured securely.',
+		'Implement appropriate security measures and follow organizational security policies.',
+]},
+element21: {
+	'name': Docker daemon --userland-proxy=false,
+	'requirements': [
+		'The Docker daemon should be configured securely.',
+		'Implement appropriate security measures and follow organizational security policies.',
+]},
+element22: {
+	'name': docker.service,
+	'requirements': [
+		'The docker.service file ownership and group ownership are correctly set to root.',
+		'Step 1: Find out the file location: systemctl show -p FragmentPath docker.service | grep -v root:root',
+		'Step 2: If the file does not exist, this recommendation is not applicable. If the file exists, execute the command below including the correct file path, in order to verify that the file is owned and group owned by root.',
+		'For example: stat -c %U:%G /usr/lib/systemd/system/docker.service | grep -v root:root',
+		'Step 1: Find out the file location: systemctl show -p FragmentPath docker.service',
+		'Step 2: If the file does not exist, this recommendation is not applicable. If the file does exist, you should execute the command below, including the correct file path, in order to set the ownership and group ownership for the file to root.',
+]},
+element23: {
+	'name': /etc/docker,
+	'requirements': [
+		'The /etc/docker directory should be owned by root.',
+		'The /etc/docker directory should be group owned by root.',
+		'The /etc/docker directory permissions must be set to 755 or more restrictively.',
+		'The permissions for this directory must be set to 755 or more restrictively.',
+]},
+element24: {
+	'name': Registry certificate file ownership,
+	'requirements': [
+		'All registry certificate files (usually found under /etc/docker/certs.d/<registry-name> directory) must be individually owned and group owned by root.',
+		'The individual ownership and group ownership for registry certificate files must be correctly set to root.',
+]},
+element25: {
+	'name': Registry certificate file permissions,
+	'requirements': [
+		'The registry certificate file permissions must be 444 or are set more restrictively.',
+]},
+element26: {
+	'name': TLS CA certificate file,
+	'requirements': [
+		'The TLS CA certificate file (the file that is passed along with the -tlscacert parameter) must be individually owned and group owned by root.',
+		'The TLS CA certificate file should be protected from any tampering.',
+		'The TLS CA certificate file (the file that is passed along with the -tlscacert parameter) must have permissions of 444 or is set more restrictively.',
+		'The TLS CA certificate file must be protected from any tampering.',
+		'The TLS CA certificate file must be protected from any modification by a less privileged user.',
+]},
+element27: {
+	'name': Docker server certificate file,
+	'requirements': [
+		'The Docker server certificate file (the file that is passed along with --tlscert parameter) must be individually owned and group owned by root.',
+		'You should execute the command below to verify that the Docker server certificate file is individually owned and group owned by root: stat -c %U:%G <path to Docker server certificate file> | grep -v root:root',
+		'The Docker server certificate file (the file that is passed along with --tlscert parameter) must have permissions of 444 or more restrictive permissions.',
+		'The Docker server certificate file should be protected from any tampering.',
+		'The Docker server certificate file should be protected from any modification.',
+]},
+element28: {
+	'name': Docker server certificate key file,
+	'requirements': [
+		'The Docker server certificate key file (the file that is passed along with the --tlskey parameter) must be individually owned and group owned by root.',
+		'The Docker server certificate key file should be protected from any tampering or unnecessary reads/writes.',
+		'The Docker server certificate key file (the file that is passed along with the --tlskey parameter) must have permissions of 400.',
+		'The Docker server certificate key file must be protected from any tampering or unnecessary reads.',
+]},
+element29: {
+	'name': daemon.json,
+	'requirements': [
+		'The daemon.json file must be owned by root:root.',
+		'The daemon.json file must have permissions set to 644.',
+		'The daemon.json file must be present.',
+		'The file permissions must be set to 644 or more restrictively.',
+]},
+element30: {
+	'name': /etc/default/docker file,
+	'requirements': [
+		'The /etc/default/docker file ownership and group-ownership must be correctly set to root.',
+		'You should execute the command below to verify that the file is individually owned and group owned by root: stat -c %U:%G /etc/default/docker | grep -v root:root',
+]},
+element31: {
+	'name': /etc/default/docker,
+	'requirements': [
+		'The /etc/default/docker file must be writable only by root.',
+		'The file permissions must be set to 644 or more restrictively.',
+]},
+element32: {
+	'name': /etc/sysconfig/docker,
+	'requirements': [
+		'The /etc/sysconfig/docker file must have permissions set to 644 or more restrictively.',
+		'You should execute the command below to verify that the file permissions are correctly set to 644 or more restrictively: stat -c %a /etc/sysconfig/docker',
+]},
+element33: {
+	'name': /etc/sysconfig/docker file,
+	'requirements': [
+		'The /etc/sysconfig/docker file individual ownership and group ownership must be correctly set to root.',
+		'You should execute the command below to verify that the file is indiviually owned and group owned by root: stat -c %U:%G /etc/sysconfig/docker | grep -v root:root',
+]},
+element34: {
+	'name': Containerd socket file,
+	'requirements': [
+		'The Containerd socket file must be owned by root.',
+		'The Containerd socket file must have permissions set to 660.',
+		'The Containerd socket file must have permissions set to 660 or are configured more restrictively.',
+]},
+element35: {
+	'name': User for the container,
+	'requirements': [
+		'A user for the container must be created.',
+		'The Dockerfile for each container image should contain the information USER <username or ID>.',
+]},
+element36: {
+	'name': Container,
+	'requirements': [
+		'The container must be a running instance.',
+]},
+element37: {
+	'name': Images,
+	'requirements': [
+		'Images should be scanned frequently for any vulnerabilities.',
+		'You should rebuild all images to include these patches and then instantiate new containers from them.',
+]},
+element38: {
+	'name': Docker content trust,
+	'requirements': [
+		'Content trust is currently only available for users of the public Docker Hub.',
+		'You should execute the following command: `echo $DOCKER_CONTENT_TRUST`',
+		'This should return a value of 1.',
+]},
+element39: {
+	'name': HEALTHCHECK,
+	'requirements': [
+		'The Docker engine should periodically check the running container instances against that instruction.',
+		'The Docker engine could terminate containers which are not responding correctly, and instantiate new ones.',
+]},
+element40: {
+	'name': Update Instructions,
+	'requirements': [
+		'Do not use OS package manager update instructions such as apt-get update',
+		'Do not use yum update either alone or in a single line in any Dockerfiles used to generate images',
+]},
+element41: {
+	'name': Setuid and setgid permissions,
+	'requirements': [
+		'Remove setuid and setgid permissions from images.',
+		'Review all executables configured with these permissions.',
+		'Allow setuid and setgid permissions only on executables that require them.',
+]},
+element42: {
+	'name': 4.9,
+	'requirements': [
+]},
+element43: {
+	'name': Secrets,
+	'requirements': [
+		'Do not store any secrets in Dockerfiles.',
+		'Where secrets are required during the build process, make use of a secrets management tool, such as the buildkit builder included with Docker.',
+]},
+element44: {
+	'name': Swarm mode,
+	'requirements': [
+		'Do not enable swarm mode on a Docker engine instance unless this is needed.',
+		'By default, Docker swarm mode is not enabled.',
+]},
+element45: {
+	'name': AppArmor Profile,
+	'requirements': [
+		'AppArmor is installed on the Linux OS.',
+		'An AppArmor profile is created or imported for Docker containers.',
+		'AppArmor enforcement is enabled for Docker containers.',
+]},
+element46: {
+	'name': SELinux Security Options,
+	'requirements': [
+		'The Docker daemon should be configured securely.',
+		'Implement appropriate security measures and follow organizational security policies.',
+		'Set the SELinux State. Ensure the SELinux policy is enabled.',
+		'Set the SELinux Policy. Configure SELinux to be enabled.',
+		'Start Docker in daemon mode with SELinux enabled.',
+]},
+element47: {
+	'name': Privileged containers,
+	'requirements': [
+		'Containers should not be used with the --privileged flag.',
+		'Containers should not be used with the --cap-add and --cap-drop flags.',
+]},
+element48: {
+	'name': 5.6,
+	'requirements': [
+]},
+element49: {
+	'name': SSH daemon,
+	'requirements': [
+		'The SSH daemon should not be running within the container.',
+		'You should SSH into the Docker host, and use docker exec to enter a container.',
+]},
+element50: {
+	'name': Host's network namespace,
+	'requirements': [
+		'The host's network namespace should not be shared with containers.',
+		'Container networking modes should be configured to avoid network sharing.',
+]},
+element51: {
+	'name': Memory Usage,
+	'requirements': [
+		'The memory usage for containers is limited.',
+		'You should run the container with only as much memory as it requires by using the --memory argument.',
+]},
+element52: {
+	'name': CPU Priority,
+	'requirements': [
+		'Containers should be configured to use CPU priority.',
+		'The CPU priority setting should be managed appropriately.',
+]},
+element53: {
+	'name': Incoming container traffic,
+	'requirements': [
+		'Incoming container traffic must be bound to a specific external interface on the host machine.',
+		'The container must be configured to accept connections only through the specified interface.',
+]},
+element54: {
+	'name': on-failure,
+	'requirements': [
+		'The container restart policy is set to 'on-failure'.',
+		'The maximum number of restart attempts is 5.',
+]},
+element55: {
+	'name': Host's Process Namespace,
+	'requirements': [
+		'The host's process namespace should not be shared with containers.',
+		'Containers should not be configured to share the host's process namespace.',
+		'The host's process namespace should be segmented based on sensitivity levels.',
+]},
+element56: {
+	'name': IPC Namespace,
+	'requirements': [
+		'The host's IPC namespace should not be shared with containers.',
+		'Containers should not share the host's IPC namespace.',
+]},
+element57: {
+	'name': Host Devices,
+	'requirements': [
+		'Host devices can be directly exposed to containers at runtime.',
+		'Do not directly expose host devices to containers, especially to containers that are not trusted.',
+		'You should use granular permissions as appropriate to your organization: r - read only, w - writable, m - mknod allowed.',
+]},
+element58: {
+	'name': Default ulimit,
+	'requirements': [
+		'The default ulimit is set at the Docker daemon level.',
+		'If the default ulimit settings are not appropriate for a particular container instance, you may override them as an exception, but this should not be done routinely.',
+		'If many of your container instances are exceeding your ulimit settings, you should consider changing the default settings to something that is more appropriate for your needs.',
+]},
+element59: {
+	'name': Docker inspect,
+	'requirements': [
+		'The command below should run to check the default ulimit settings.',
+		'This command should return Ulimits=<no value> for each container instance unless there is a need in a specific case to override the default settings.',
+]},
+element60: {
+	'name': docker ps --quiet --all,
+	'requirements': [
+		'The command should be run to check the default ulimit settings.',
+		'This command should return Ulimits=<no value> for each container instance unless there is a need in a specific case to override the default settings.',
+]},
+element61: {
+	'name': docker inspect --format '{{ .Id }}:,
+	'requirements': [
+		'The command should be run to check the default ulimit settings.',
+		'This command should return ULimits=<no value> for each container instance unless there is a need in a specific case to override the default settings.',
+]},
+element62: {
+	'name': docker run -ti -d --ulimit nofile=1024:1024 centos sleep 1000,
+	'requirements': [
+		'A container instance should be created with the default ulimit settings.',
+		'The container instance should be configured to use a read-only root filesystem.',
+]},
+element63: {
+	'name': Mount propagation mode,
+	'requirements': [
+		'The mount propagation mode should not be set to shared.',
+		'Do not use shared mount propagation mode unless explicitly required.',
+]},
+element64: {
+	'name': Host's UTS namespace,
+	'requirements': [
+		'The host's UTS namespace should not be shared with any containers.',
+		'The host's UTS namespace should not be shared with any other containers.',
+]},
+element65: {
+	'name': docker exec,
+	'requirements': [
+		'You should not use docker exec with the --privileged option.',
+		'Run it with all the permissions it requires.',
+		'The docker exec command should not be used with the --user=root option.',
+		'You should not use the --user=root option in docker exec commands.',
+]},
+element66: {
+	'name': privileged option,
+	'requirements': [
+		'You should not use the --privileged option in docker exec commands.',
+]},
+element67: {
+	'name': administrator accounts,
+	'requirements': [
+		'Restrict administrator privileges to dedicated administrator accounts on enterprise assets.',
+		'Conduct general computing activities, such as internet browsing, email, and productivity suite use, from the user’s primary, non-privileged account.',
+]},
+element68: {
+	'name': cgroup usage,
+	'requirements': [
+		'Confirming cgroup usage would ensure that containers are running in defined cgroups.',
+		'System administrators typically define cgroups in which containers are supposed to run.',
+		'By attaching to a different cgroup, excess permissions and resources might be granted to the container and this can therefore prove to be a security risk.',
+]},
+element69: {
+	'name': Container health,
+	'requirements': [
+		'Container health checks should be performed at runtime.',
+		'The --health-cmd parameter should be used to check container health at runtime.',
+		'The container image should have a HEALTHCHECK instruction defined.',
+]},
+element70: {
+	'name': PIDs cgroup limit,
+	'requirements': [
+		'The PIDs cgroup limit should be used to restrict the number of processes that can be forked inside a container.',
+		'The PIDs limit value should be appropriate for the container's workload and security requirements.',
+		'The PIDs limit value should be set to a value that prevents excessive resource consumption and potential security vulnerabilities.',
+]},
+element71: {
+	'name': Docker bridge,
+	'requirements': [
+		'Docker's default bridge 'docker0' is not used.',
+]},
+element72: {
+	'name': Host User Namespaces,
+	'requirements': [
+		'The host's user namespaces should not be shared with containers.',
+		'You should run the command below and ensure that it does not return any value for UsernsMode. If it returns a value of host, it means that the host user namespace is shared with its containers.',
+		'By default, the host user namespace is shared with containers unless user namespace support is enabled.',
+]},
+element73: {
+	'name': Docker socket,
+	'requirements': [
+		'The Docker socket docker.sock should not be mounted inside any container.',
+		'Ensure that containers are configured to use a read-only root filesystem.',
+]},
+element74: {
+	'name': Image sprawl,
+	'requirements': [
+		'Avoid keeping a large number of container images on the same host.',
+		'Use only tagged images as appropriate.',
+]},
+element75: {
+	'name': Container sprawl,
+	'requirements': [
+		'You should not keep a large number of containers on the same host.',
+		'The flexibility of containers makes it easy to run multiple instances of applications and therefore indirectly leads to Docker images that can exist at varying security patch levels.',
+		'You should retain containers that are actively in use, and delete ones which are no longer needed.',
+]},
+element76: {
+	'name': Swarm,
+	'requirements': [
+		'The minimum number of manager nodes has been created in a swarm (Manual).',
+		'Run docker info and verify the number of managers.',
+]},
+element77: {
+	'name': Swarm services,
+	'requirements': [
+		'Swarm services should be bound to a specific host.',
+		'The --listen-addr flag should be set to a specific IP address.',
+]},
+element78: {
+	'name': Docker swarm overlay networks,
+	'requirements': [
+		'All Docker swarm overlay networks must be encrypted.',
+		'The overlay networks should be encrypted.',
+]},
+element79: {
+	'name': Docker secret management commands,
+	'requirements': [
+		'Docker's in-built secret management command should be used for managing secrets in a swarm cluster.',
+		'The command 'docker secret ls' should be used to list secrets.',
+]},
+element80: {
+	'name': Swarm Manager,
+	'requirements': [
+		'The Docker swarm manager should be configured to run in auto-lock mode.',
+		'The swarm manager should be configured to encrypt sensitive data at rest.',
+]},
+element81: {
+	'name': swarm manager auto-lock key,
+	'requirements': [
+		'The swarm manager auto-lock key should be rotated periodically.',
+		'Good security practice is to rotate keys.',
+		'You should run the command below to rotate the keys.',
+		'Additionally, to facilitate auditing of this recommendation, you should maintain key rotation records and ensure that you establish a pre-defined frequency for key rotation.',
+]},
+element82: {
+	'name': Node Certificates,
+	'requirements': [
+		'Node certificates should be rotated as appropriate.',
+		'Node certificates should be rotated automatically every 90 days.',
+]},
+element83: {
+	'name': CA Certificates,
+	'requirements': [
+		'Root CA certificates should be rotated as appropriate.',
+		'Rotation should be implemented in line with organizational security policy.',
+]},
+element84: {
+	'name': Management Plane Traffic,
+	'requirements': [
+		'The management plane traffic must be separated from data plane traffic.',
+		'Separate network interfaces per node for management and data planes.',
+		'Perform traffic filtering between network segments, where appropriate.',
+]},
+element85: {
+	'name': Data Plane Traffic,
+	'requirements': [
+		'Data plane traffic must be separated from management plane traffic.',
+		'Separate network interfaces per node for data planes.',
+]},

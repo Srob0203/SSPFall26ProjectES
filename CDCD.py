@@ -1,5 +1,6 @@
 from argparse import ArgumentParser
 from pathlib import Path
+from sys import exit
 from extractor.extractor import extractor
 from extractor.extractor_test_cases import extractor_test
 from comparator.comparator import comparator
@@ -39,7 +40,8 @@ def main():
         return
 
     try:
-        valid_yaml_files = Path("cis-r0-kdes.yaml").is_file() and Path("cis-r1-kdes.yaml").is_file()
+        current_directory = Path.cwd()
+        valid_yaml_files = (current_directory / "cis-r0-kdes.yaml").is_file() and (current_directory / "cis-r1-kdes.yaml").is_file()
 
         if (args.skip and not valid_yaml_files) or not args.skip:
             if args.skip and not valid_yaml_files:
@@ -51,9 +53,12 @@ def main():
             path1 = args.path1
             path2 = args.path2
 
-            extractor(path1, path2, args.maxTokens, args.batch)
+            yaml1, yaml2 = extractor(path1, path2, args.maxTokens, args.batch)
+        else:
+            yaml1 = "cis-r0-kdes.yaml"
+            yaml2 = "cis-r1-kdes.yaml"
 
-        comparator()
+        comparator(yaml1, yaml2)
 
         if args.path3 is None:
             parser.error("Pass a zip file of dockerfiles to analyze")

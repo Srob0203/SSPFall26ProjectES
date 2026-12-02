@@ -1,6 +1,6 @@
 from pathlib import Path
 from pypdf import PdfReader
-from re import compile, IGNORECASE, sub, fullmatch
+from re import compile, IGNORECASE, sub, fullmatch, split
 from json import loads, JSONDecodeError
 from transformers import TextGenerationPipeline, pipeline
 from transformers.pipelines.pt_utils import KeyDataset
@@ -171,7 +171,7 @@ def extract_text_from_two_pdfs(document1: str, document2: str) -> dict[str, dict
                         "content": "\n".join(current_content).strip()
                     }
 
-            documents[document.split("/")[-1]] = sections
+            documents[file_path.name] = sections
 
         except ValueError:
             raise
@@ -671,21 +671,15 @@ Input:  Dictionary -> Mapping of a document to a mapping of sections and its tit
         Integer -> Maximum number of tokens that gemma can generate as output. Defaults to 1024.
         Integer -> Number of batches that Gemma can do at a time. Defaults to 4.
         String -> Folder in which the YAML files will be placed. Defaults to the current directory where main is called.
-        String -> Places the r type number for the first output file. Defaults to 0.
 Output: Dicitionary -> Mapping of each document to a dictionary mapping to a prompt name and a dictionary mapping an element to a a name or requirements.
 
 Takes in sections of a PDF document and creates a prompt for each one. Takes the output of the Gemma calls and combines them into one dictionary for each prompt and one for the whole document.
 Returns a nested dictionary for each prompt and creates a YAML file for each document.
 """
-def extract_kdes(extracted_documents: dict[str, dict[str, dict[str, str]]], pipe: TextGenerationPipeline, max_new_tokens: int, batch_size: int, output_folder_name: str = "", iteration: str = "0") -> dict[str, dict[str, dict[str, dict[str, str | list[str]]]]]:
-    if max_new_tokens is None:
-        max_new_tokens = 1024
-
-    if batch_size is None:
-        batch_size = 4
-    
+def extract_kdes(extracted_documents: dict[str, dict[str, dict[str, str]]], pipe: TextGenerationPipeline, max_new_tokens: int, batch_size: int, output_folder_name: str = "") -> tuple[dict[str, dict[str, dict[str, dict[str, str | list[str]]]]], str, str]:
     results = {}
     prompts = [zero_shot_prompt, few_shot_prompt, chain_of_thought_prompt]
+    yamls = []
     
     for document_name, document_sections in extracted_documents.items():
         results[document_name] = {}
@@ -787,20 +781,27 @@ def extract_kdes(extracted_documents: dict[str, dict[str, dict[str, str]]], pipe
             results[document_name][prompt_function.__name__] = prompt_kdes
 
         # Creates new YAML files for the generated output.
+        document_split = split(r"[.-]", document_name)
+        document_split.pop(0)
+        document_split.pop(-1)
+        document_split[-1] = document_split[-1].replace("v", "r")
+        document_split.append("kdes")
+
         if output_folder_name:
-            yaml_directory = Path(output_folder_name)
-            yaml_directory.mkdir(parents=True, exist_ok=True)
-            filename = yaml_directory / f"cis-r{iteration}-kdes.yaml"
+            pwd_yaml_directory = Path(output_folder_name)
 
         else:
-            filename = f"cis-r{iteration}-kdes.yaml"
+            pwd_yaml_directory = Path.cwd()
+
+        pwd_yaml_directory.mkdir(parents=True, exist_ok=True)
+        filename = pwd_yaml_directory / ("-".join(document_split) + ".yaml")
 
         with open(filename, "w", encoding="utf-8") as yaml_file:
             safe_dump(document_kdes, yaml_file, sort_keys=False, allow_unicode=True, indent=4)
 
-        iteration = iteration.replace("0", "1")
+        yamls.append(filename.name)
 
-    return results
+    return results, yamls[0], yamls[1]
 
 """
 Create a function that automatically collects the output all LLMs and dumps the output in a TEXT file. The file needs to be formatted as follows:
@@ -841,18 +842,19 @@ def text_dump(dictionary : dict[str, dict[str, dict[str, dict[str, str | list[st
 
                 text += f"]}},\n"
 
-            text_directory = Path(output_folder_name)
+            text_directory = Path.cwd() / output_folder_name
             text_directory.mkdir(parents=True, exist_ok=True)
 
             with open(text_directory / f"{each_document.removesuffix('.pdf')}_{prompt_name}.txt", 'w', encoding='utf-8') as text_file:
                 text_file.write(text)
 
-def extractor(path1: str, path2: str, tokens: int, batch: int) -> None:
+def extractor(path1: str, path2: str, tokens: int, batch: int) -> tuple[str, str]:
     # Extract sections from documents
     sections_from_passed_documents = extract_text_from_two_pdfs(path1, path2)
     #Create Gemma pipeline
     pipe = pipeline("text-generation", model="google/gemma-3-1b-it", device_map="auto", dtype="auto", token=getenv("HF_TOKEN"))
     # Find the KDEs created by Gemma and output YAML files
-    KDEs_found_in_documents = extract_kdes(sections_from_passed_documents, pipe, tokens, batch)
+    KDEs_found_in_documents, ret_yaml1, ret_yaml2 = extract_kdes(sections_from_passed_documents, pipe, tokens, batch)
     # Output results into TXT files
     text_dump(KDEs_found_in_documents)
+    return ret_yaml1, ret_yaml2

@@ -1,0 +1,33 @@
+Only in cis-r1-kdes.yaml:
+
+container runtime configuration
+sensitive host system directories
+aufs storage driver
+subuid and subgid
+docker run -ti -d --ulimit nofile=1024:1024 centos sleep 1000
+application whitelisting
+privileged option
+dm.basesize
+docker inspect --format '{{ .id 
+version control ig 1
+storage driver
+administrator accounts
+cgroup_parent
+
+Only in cis-r2-kdes.yaml:
+
+access control management
+docker engine
+network segments
+base_device_size
+docker daemon start-up options
+docker daemon.json
+iptables ruleset
+devicemapper storage driver
+logging driver property set as appropriate
+ensure only verified packages are installed (manual
+host_device
+devicemapper
+user namespace support (manual
+iptables parameter
+docker inspect --format '{{ .id }}: ulimits={{ .hostconfig.ulimits 

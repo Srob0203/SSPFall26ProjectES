@@ -48,7 +48,7 @@ docker socket file"""
 ('docker daemon', 'remove any untrusted users from the docker group')
 ('docker daemon', 'the docker daemon currently requires access to the docker socket which is, by default, owned by the user root and the group docker')
 """
-        test_outputs = Path("test_outputs")
+        test_outputs = Path.cwd() / "test_outputs"
         test_outputs.mkdir(parents=True, exist_ok=True)
         
         with open(test_outputs / "differences_test_names.txt", "w") as file:
@@ -57,34 +57,34 @@ docker socket file"""
         with open(test_outputs / "differences_test_requirements.txt", "w") as f:
             f.write(content2)
 
-        result = collect_txt_files("test_outputs/differences_test_names.txt", "test_outputs/differences_test_requirements.txt")
+        result = collect_txt_files(test_outputs / "differences_test_names.txt", test_outputs / "differences_test_requirements.txt")
         self.assertEqual(result, (expected_result1, expected_result2))
 
     def test_check_differences(self):
-        text_file = Path("test_outputs/results_test.txt")
+        text_file = Path.cwd() / "test_outputs/results_test.txt"
         text_file.unlink(missing_ok=True)
         expected_rules = """DL3002
 DL3061
 DL3066"""
-        check_differences(expected_result1, expected_result2, output_folder_name = "test_outputs", unique_file = "results_test.txt")
-        with open("test_outputs/results_test.txt", "r") as f:
+        check_differences(expected_result1, expected_result2, output_folder_name = Path.cwd() / "test_outputs", unique_file = "results_test.txt")
+        with open(Path.cwd() / "test_outputs/results_test.txt", "r") as f:
             actual_results = f.read()
         self.assertEqual(actual_results, expected_rules)
 
     def test_execute_hadolint(self):
-        test_output_f = Path("test_outputs")
+        test_output_f = Path.cwd() / "test_outputs"
         test_output_f.mkdir(parents=True, exist_ok=True)
         
         with open(test_output_f / "results_df_test.txt", "w") as file:
             file.write("DL3009\nDL3020\nDL3059")
 
-        result = execute_hadolint(None, "executor/dockerfiles_test.zip", result_read = "test_outputs/results_df_test.txt")
+        result = execute_hadolint(-1, "executor/dockerfiles_test.zip", result_read = Path.cwd() / "test_outputs/results_df_test.txt")
         assert_frame_equal(data, result)
         
     def test_create_csv(self):
-        csv_file = Path("test_outputs/results_test.csv")
+        csv_file = Path.cwd() / "test_outputs/results_test.csv"
         csv_file.unlink(missing_ok=True)
-        create_csv(data, "results_test.csv", output_folder="test_outputs")
+        create_csv(data, "results_test", output_folder=Path.cwd() / "test_outputs")
         expected_result = """FilePath,DefaultSeverity,RULEID,COUNT
 dokcerfiles/00a1ad8e18e545851bb28ef23e49f69e6e9f75b9.Dockerfile,info,DL3009,1
 dokcerfiles/00a1ad8e18e545851bb28ef23e49f69e6e9f75b9.Dockerfile,info,DL3059,1

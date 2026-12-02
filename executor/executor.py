@@ -11,13 +11,13 @@ Task-3: Executor
 
 """
 Create a function that automatically takes the two TEXT files as input from Task-2
-Input:  String -> Path of a TXT file that is being read
-        String -> Path of a TXT file that is being read
+Input:  Path -> Path of a TXT file that is being read
+        Path -> Path of a TXT file that is being read
 Output: Tuple -> Both input files are split by lines and added to a list
 
 Takes in 2 TXT files and returns their contents
 """
-def collect_txt_files(file1_path: str, file2_path: str) -> tuple[list[str], list[str]]:
+def collect_txt_files(file1_path: Path, file2_path: Path) -> tuple[list[str], list[str]]:
     with open(file1_path, 'r') as file1:
         lines_name = [sub(r"\n", "", line.strip()) for line in file1.readlines() if sub(r"\n", "", line.strip())]
 
@@ -832,12 +832,6 @@ Output: DataFrame -> Table showing the file, the default severity, the rule ID, 
 Takes in the Hadolint rules found in results.txt and executes it for the specified number of Dockerfiles in dockerfiles.zip, outputting a table with the results
 """
 def execute_hadolint(number_of_files: int, zip_path: str, result_read: str = "results.txt") -> DataFrame:
-    if zip_path is None:
-        zip_path = "dockerfiles.zip"
-
-    if number_of_files is None:
-        number_of_files = 100
-
     findings = []
 
     # Read the mapping/results text file
@@ -914,23 +908,21 @@ Output: None -> Creates a CSV file with the results under results.csv
 Takes in the executed output from hadolint based on the rules and outputs a table in a CSV table.
 """
 def create_csv(datframe_result: DataFrame, uniquef: str, output_folder: str = "") -> None:
-    if uniquef is None:
-        uniquef = "results.csv"
-
     if output_folder:
         dir_name = Path(output_folder)
         dir_name.mkdir(parents=True, exist_ok=True)
-        text_filename = dir_name / uniquef
+        text_filename = dir_name / (uniquef + ".csv")
     else:
-        text_filename = uniquef
+        text_filename = uniquef + ".csv"
     datframe_result.to_csv(text_filename, index=False)
 
 def executor(zip_file_path: str, zip_number: int, output_file_csv_name: str):
     # Find all the differences based on names and requirements
-    name_lines, req_lines = collect_txt_files("differences_names.txt", "differences_requirements.txt")
+    runner_dir = Path.cwd()
+    name_lines, req_lines = collect_txt_files(runner_dir / "differences_names.txt", runner_dir / "differences_requirements.txt")
     # Find the Docker rules based on the differences
-    check_differences(name_lines, req_lines)
+    check_differences(name_lines, req_lines, output_folder_name=str(runner_dir))
     # Execute the rules and save the results
-    results_df = execute_hadolint(zip_number, zip_file_path)
+    results_df = execute_hadolint(zip_number, str(Path(zip_file_path).resolve()), result_read=str(runner_dir / "results.txt"))
     # Output the results into a CSV file
-    create_csv(results_df, output_file_csv_name)
+    create_csv(results_df, output_file_csv_name, output_folder=str(runner_dir))

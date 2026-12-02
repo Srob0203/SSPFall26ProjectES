@@ -31,7 +31,7 @@ jobs:
       - name: Run tests
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
-        run: python main.py --test All
+        run: python CDCD.py --test All
 
       - name: Upload output files
         uses: actions/upload-artifact@v4
