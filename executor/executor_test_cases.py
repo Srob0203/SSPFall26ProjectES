@@ -84,7 +84,7 @@ DL3066"""
     def test_create_csv(self):
         csv_file = Path("test_outputs/results_test.csv")
         csv_file.unlink(missing_ok=True)
-        create_csv(data, "results_test.csv", output_folder="test_outputs")
+        create_csv(data, "results_test", output_folder="test_outputs")
         expected_result = """FilePath,DefaultSeverity,RULEID,COUNT
 dokcerfiles/00a1ad8e18e545851bb28ef23e49f69e6e9f75b9.Dockerfile,info,DL3009,1
 dokcerfiles/00a1ad8e18e545851bb28ef23e49f69e6e9f75b9.Dockerfile,info,DL3059,1

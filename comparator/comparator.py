@@ -24,7 +24,7 @@ def collect_yaml_files(file1_path: Path, file2_path: Path) -> dict[str, dict[str
     for element in data_from_file1:
         data_from_file1[element]['requirements'] = sorted(data_from_file1[element]['requirements'])
 
-    for element in data_from_file1:
+    for element in data_from_file2:
         data_from_file2[element]['requirements'] = sorted(data_from_file2[element]['requirements'])
 
     return {

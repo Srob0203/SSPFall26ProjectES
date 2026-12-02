@@ -678,12 +678,6 @@ Takes in sections of a PDF document and creates a prompt for each one. Takes the
 Returns a nested dictionary for each prompt and creates a YAML file for each document.
 """
 def extract_kdes(extracted_documents: dict[str, dict[str, dict[str, str]]], pipe: TextGenerationPipeline, max_new_tokens: int, batch_size: int, output_folder_name: str = "", iteration: str = "0") -> dict[str, dict[str, dict[str, dict[str, str | list[str]]]]]:
-    if max_new_tokens is None:
-        max_new_tokens = 1024
-
-    if batch_size is None:
-        batch_size = 4
-    
     results = {}
     prompts = [zero_shot_prompt, few_shot_prompt, chain_of_thought_prompt]
     

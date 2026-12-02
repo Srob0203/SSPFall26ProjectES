@@ -832,12 +832,6 @@ Output: DataFrame -> Table showing the file, the default severity, the rule ID, 
 Takes in the Hadolint rules found in results.txt and executes it for the specified number of Dockerfiles in dockerfiles.zip, outputting a table with the results
 """
 def execute_hadolint(number_of_files: int, zip_path: str, result_read: str = "results.txt") -> DataFrame:
-    if zip_path is None:
-        zip_path = "dockerfiles.zip"
-
-    if number_of_files is None:
-        number_of_files = 100
-
     findings = []
 
     # Read the mapping/results text file
@@ -914,15 +908,12 @@ Output: None -> Creates a CSV file with the results under results.csv
 Takes in the executed output from hadolint based on the rules and outputs a table in a CSV table.
 """
 def create_csv(datframe_result: DataFrame, uniquef: str, output_folder: str = "") -> None:
-    if uniquef is None:
-        uniquef = "results.csv"
-
     if output_folder:
         dir_name = Path(output_folder)
         dir_name.mkdir(parents=True, exist_ok=True)
-        text_filename = dir_name / uniquef
+        text_filename = dir_name / (uniquef + ".csv")
     else:
-        text_filename = uniquef
+        text_filename = uniquef + ".csv"
     datframe_result.to_csv(text_filename, index=False)
 
 def executor(zip_file_path: str, zip_number: int, output_file_csv_name: str):
